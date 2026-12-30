@@ -4,13 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>EV ChargeHub</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="leaflet/leaflet.css" />
+  <script src="leaflet/leaflet.js"></script>
+  <script>
+    if (typeof L === "undefined") {
+      document.write('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />');
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>');
+    }
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0F19; color: #F8FAFC; overflow: hidden; height: 100vh; width: 100vw; }
-    #map { position: absolute; inset: 0; z-index: 1; background: #0B0F19; }
+    html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0F19; color: #F8FAFC; overflow: hidden; height: 100%; width: 100%; }
+    #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 1; background: #0B0F19; }
     .leaflet-control-attribution { display: none; }
+    .osm-dark-tiles { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
 
     .top-ui { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 500; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
     .search-row { display: flex; gap: 8px; pointer-events: auto; }
@@ -65,7 +72,7 @@
     .primary-btn { width: 100%; background: #10B981; color: #022C22; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
     .field-label { font-size: 11.5px; color: #94A3B8; margin: 12px 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
     .text-input { width: 100%; background: #0F172A; border: 1px solid #334155; border-radius: 12px; padding: 11px 12px; color: #F8FAFC; font-size: 13.5px; outline: none; }
-    .toast { position: fixed; top: 122px; left: 50%; transform: translateX(-50%); z-index: 700; background: rgba(15,23,42,0.95); border: 1px solid rgba(255,255,255,0.12); color: #F8FAFC; padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap; }
+    .toast { position: fixed; top: 122px; left: 50%; transform: translateX(-50%); z-index: 700; background: rgba(15,23,42,0.95); border: 1px solid rgba(255,255,255,0.12); color: #F8FAFC; padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -165,6 +172,26 @@
   </div>
 
   <script>
+    function showToast(msg, ms = 2800) {
+      var t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, ms);
+    }
+
+    function getStore(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; }
+    }
+    function setStore(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
+    window.onerror = function(msg) {
+      showToast("JS Error: " + msg, 5000);
+    };
+
     const BASE_STATIONS = [
       { id: "b1", name: "Unity One Mall Hub", operator: "Tata Power EZ Charge", lat: 28.6289, lng: 77.0815, kw: 60, connectors: ["CCS2", "Type 2"], status: "free", sources: ["Tata Power", "OSM"] },
       { id: "b2", name: "Janakpuri District Centre", operator: "Statiq", lat: 28.6295, lng: 77.0785, kw: 60, connectors: ["CCS2"], status: "free", sources: ["Statiq", "Google"] },
@@ -175,7 +202,7 @@
       { id: "b7", name: "DLF CyberHub Fast Plaza", operator: "Jio-bp pulse", lat: 28.4950, lng: 77.0895, kw: 120, connectors: ["CCS2"], status: "free", sources: ["Jio-bp", "Statiq", "Merged"] }
     ];
 
-    let stations = [...BASE_STATIONS];
+    let stations = BASE_STATIONS.slice();
     let quickFilter = "all";
     let connFilter = "all";
     let routeMinKw = 30;
@@ -183,35 +210,63 @@
     let activeStation = null;
     let userCoords = [28.6289, 77.0815];
     let routeLine = null;
-    let markersLayer = L.layerGroup();
+    let map = null;
+    let markersLayer = null;
+    let tileErrors = 0;
+    let switchedTiles = false;
 
-    const map = L.map("map", { zoomControl: false }).setView(userCoords, 12);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 19 }).addTo(map);
-    markersLayer.addTo(map);
+    let checkins = {};
+    try { checkins = JSON.parse(getStore("ev_checkins", "{}")); } catch (_) { checkins = {}; }
+    document.getElementById("ocmKeyInput").value = getStore("ocm_api_key", "");
+    document.getElementById("gplacesKeyInput").value = getStore("gplaces_api_key", "");
 
-    const checkins = JSON.parse(localStorage.getItem("ev_checkins") || "{}");
-    document.getElementById("ocmKeyInput").value = localStorage.getItem("ocm_api_key") || "";
-    document.getElementById("gplacesKeyInput").value = localStorage.getItem("gplaces_api_key") || "";
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+    function closeSheets() {
+      document.getElementById("stationSheet").classList.remove("open");
+      document.getElementById("filterSheet").classList.remove("open");
+      document.getElementById("routeSheet").classList.remove("open");
     }
 
+    document.querySelectorAll("[data-filter]").forEach(function(el) {
+      el.onclick = function() {
+        document.querySelectorAll("[data-filter]").forEach(function(p) { p.classList.remove("active"); });
+        el.classList.add("active");
+        quickFilter = el.dataset.filter;
+        renderMarkers();
+      };
+    });
+    document.querySelectorAll("[data-conn]").forEach(function(el) {
+      el.onclick = function() {
+        document.querySelectorAll("[data-conn]").forEach(function(p) { p.classList.remove("active"); });
+        el.classList.add("active");
+        connFilter = el.dataset.conn;
+        renderMarkers();
+      };
+    });
+    document.querySelectorAll("[data-rkw]").forEach(function(el) {
+      el.onclick = function() {
+        document.querySelectorAll("[data-rkw]").forEach(function(p) { p.classList.remove("active"); });
+        el.classList.add("active");
+        routeMinKw = parseInt(el.dataset.rkw, 10);
+      };
+    });
+    document.getElementById("searchInput").oninput = function(e) { searchQuery = e.target.value.toLowerCase(); renderMarkers(); };
+    document.getElementById("filterBtn").onclick = function() { closeSheets(); document.getElementById("filterSheet").classList.add("open"); };
+    document.getElementById("routeBtn").onclick = function() { closeSheets(); document.getElementById("routeSheet").classList.add("open"); };
+    document.getElementById("syncBtn").onclick = function() { fetchLiveNearby(); };
+    document.getElementById("gpsBtn").onclick = function() { locateUser(); };
+
     function distMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      var R = 6371000, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      var a = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.pow(Math.sin(dLon / 2), 2);
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function mergeStation(incoming) {
-      const match = stations.find(s => distMeters(s.lat, s.lng, incoming.lat, incoming.lng) < 55);
+      var match = stations.find(function(s) { return distMeters(s.lat, s.lng, incoming.lat, incoming.lng) < 55; });
       if (match) {
         match.kw = Math.max(match.kw, incoming.kw);
-        incoming.connectors.forEach(c => { if (!match.connectors.includes(c)) match.connectors.push(c); });
-        incoming.sources.forEach(src => { if (!match.sources.includes(src)) match.sources.push(src); });
+        incoming.connectors.forEach(function(c) { if (!match.connectors.includes(c)) match.connectors.push(c); });
+        incoming.sources.forEach(function(src) { if (!match.sources.includes(src)) match.sources.push(src); });
         if (incoming.status !== "unknown" && match.status === "unknown") match.status = incoming.status;
         if (!match.sources.includes("Merged")) match.sources.push("Merged");
       } else {
@@ -219,19 +274,19 @@
       }
     }
 
-    async function fetchSourcesAt(lat, lng, radiusMeters = 15000) {
-      let added = 0;
+    async function fetchSourcesAt(lat, lng, radiusMeters) {
+      radiusMeters = radiusMeters || 15000;
+      var added = 0;
 
-      // 1. Live OpenStreetMap Overpass API
       try {
-        const q = `[out:json][timeout:12];node["amenity"="charging_station"](around:${radiusMeters},${lat},${lng});out 35;`;
-        const res = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q));
-        const data = await res.json();
-        (data.elements || []).forEach(el => {
-          const tags = el.tags || {};
-          const kwMatch = (tags["socket:type2_combo:output"] || tags["output"] || "").match(/\d+/);
-          const kw = kwMatch ? parseInt(kwMatch[0], 10) : 30;
-          const conns = [];
+        var q = '[out:json][timeout:12];node["amenity"="charging_station"](around:' + radiusMeters + ',' + lat + ',' + lng + ');out 35;';
+        var res = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q));
+        var data = await res.json();
+        (data.elements || []).forEach(function(el) {
+          var tags = el.tags || {};
+          var kwMatch = (tags["socket:type2_combo:output"] || tags["output"] || "").match(/\d+/);
+          var kw = kwMatch ? parseInt(kwMatch[0], 10) : 30;
+          var conns = [];
           if (tags["socket:type2_combo"]) conns.push("CCS2");
           if (tags["socket:type2"]) conns.push("Type 2");
           if (!conns.length) conns.push(kw >= 30 ? "CCS2" : "Type 2");
@@ -239,24 +294,23 @@
             id: "osm_" + el.id,
             name: tags.name || tags.operator || "EV Charging Station",
             operator: tags.operator || tags.brand || "Public Charger",
-            lat: el.lat, lng: el.lon, kw, connectors: conns,
+            lat: el.lat, lng: el.lon, kw: kw, connectors: conns,
             status: "unknown", sources: ["OSM Live"]
           });
           added++;
         });
       } catch (_) {}
 
-      // 2. Live Open Charge Map API (Optional Key)
-      const ocmKey = localStorage.getItem("ocm_api_key");
+      var ocmKey = getStore("ocm_api_key", "");
       if (ocmKey) {
         try {
-          const km = Math.round(radiusMeters / 1000);
-          const url = `https://api.openchargemap.io/v3/poi/?output=json&latitude=${lat}&longitude=${lng}&distance=${km}&maxresults=25&compact=true&verbose=false&key=${encodeURIComponent(ocmKey)}`;
-          const res = await fetch(url);
-          const list = await res.json();
-          (list || []).forEach(p => {
+          var km = Math.round(radiusMeters / 1000);
+          var url = "https://api.openchargemap.io/v3/poi/?output=json&latitude=" + lat + "&longitude=" + lng + "&distance=" + km + "&maxresults=25&compact=true&verbose=false&key=" + encodeURIComponent(ocmKey);
+          var oRes = await fetch(url);
+          var list = await oRes.json();
+          (list || []).forEach(function(p) {
             if (!p.AddressInfo) return;
-            const maxKw = Math.max(22, ...(p.Connections || []).map(x => x.PowerKW || 0));
+            var maxKw = Math.max.apply(null, [22].concat((p.Connections || []).map(function(x) { return x.PowerKW || 0; })));
             mergeStation({
               id: "ocm_" + p.ID,
               name: p.AddressInfo.Title || "OCM Station",
@@ -270,11 +324,10 @@
         } catch (_) {}
       }
 
-      // 3. Google Places API (New) with evChargeOptions (Optional Key)
-      const gKey = localStorage.getItem("gplaces_api_key");
+      var gKey = getStore("gplaces_api_key", "");
       if (gKey) {
         try {
-          const res = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
+          var gRes = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -287,25 +340,24 @@
               locationRestriction: { circle: { center: { latitude: lat, longitude: lng }, radius: Math.min(radiusMeters, 50000) } }
             })
           });
-          const data = await res.json();
-          (data.places || []).forEach(p => {
+          var gData = await gRes.json();
+          (gData.places || []).forEach(function(p) {
             if (!p.location) return;
-            const aggs = p.evChargeOptions?.connectorAggregations || [];
-            let maxKw = 30, avail = 0, total = 0;
-            const conns = [];
-            aggs.forEach(a => {
+            var aggs = (p.evChargeOptions && (p.evChargeOptions.connectorAggregation || p.evChargeOptions.connectorAggregations)) || [];
+            var maxKw = 30, avail = 0, total = 0, conns = [];
+            aggs.forEach(function(a) {
               if (a.maxChargeRateKw) maxKw = Math.max(maxKw, Math.round(a.maxChargeRateKw));
-              if (a.type?.includes("CCS")) { if (!conns.includes("CCS2")) conns.push("CCS2"); }
-              else if (a.type?.includes("TYPE_2")) { if (!conns.includes("Type 2")) conns.push("Type 2"); }
+              if (a.type && a.type.includes("CCS") && !conns.includes("CCS2")) conns.push("CCS2");
+              else if (a.type && a.type.includes("TYPE_2") && !conns.includes("Type 2")) conns.push("Type 2");
               if (typeof a.availableCount === "number") avail += a.availableCount;
               if (typeof a.count === "number") total += a.count;
             });
             if (!conns.length) conns.push(maxKw >= 30 ? "CCS2" : "Type 2");
-            const liveStatus = total > 0 ? (avail > 0 ? "free" : "busy") : "unknown";
+            var liveStatus = total > 0 ? (avail > 0 ? "free" : "busy") : "unknown";
             mergeStation({
               id: "gp_" + p.id,
-              name: p.displayName?.text || "Google Maps EV Charger",
-              operator: total > 0 ? `Google Live (${avail}/${total} free)` : "Google Maps Listing",
+              name: (p.displayName && p.displayName.text) || "Google Maps EV Charger",
+              operator: total > 0 ? "Google Live (" + avail + "/" + total + " free)" : "Google Maps Listing",
               lat: p.location.latitude, lng: p.location.longitude,
               kw: maxKw, connectors: conns, status: liveStatus, sources: ["Google Live"]
             });
@@ -318,36 +370,168 @@
     }
 
     async function fetchLiveNearby() {
-      const c = map.getCenter();
+      var lat = map ? map.getCenter().lat : userCoords[0];
+      var lng = map ? map.getCenter().lng : userCoords[1];
       showToast("Syncing live chargers...");
-      const added = await fetchSourcesAt(c.lat, c.lng, 15000);
+      var added = await fetchSourcesAt(lat, lng, 15000);
       renderMarkers();
-      showToast(added > 0 ? `Synced ${added} live stations` : "Showing cached Delhi NCR hubs");
+      showToast(added > 0 ? "Synced " + added + " live stations" : "Showing cached Delhi NCR hubs");
     }
 
     async function planRoute() {
-      const dest = document.getElementById("destInput").value.trim();
+      var dest = document.getElementById("destInput").value.trim();
       if (!dest) return showToast("Enter a destination first");
       closeSheets();
       showToast("Calculating highway route...");
 
       try {
-        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(dest + ", India")}`);
-        const geo = await geoRes.json();
+        var geoRes = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(dest + ", India"));
+        var geo = await geoRes.json();
         if (!geo.length) return showToast("Destination not found");
-        const dLat = parseFloat(geo[0].lat), dLng = parseFloat(geo[0].lon);
+        var dLat = parseFloat(geo[0].lat), dLng = parseFloat(geo[0].lon);
 
-        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${userCoords[1]},${userCoords[0]};${dLng},${dLat}?overview=full&geometries=geojson`;
-        const rRes = await fetch(osrmUrl);
-        const rData = await rRes.json();
-        if (!rData.routes?.length) return showToast("Could not build route");
+        var osrmUrl = "https://router.project-osrm.org/route/v1/driving/" + userCoords[1] + "," + userCoords[0] + ";" + dLng + "," + dLat + "?overview=full&geometries=geojson";
+        var rRes = await fetch(osrmUrl);
+        var rData = await rRes.json();
+        if (!rData.routes || !rData.routes.length) return showToast("Could not build route");
 
-        const route = rData.routes[0];
-        const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-        if (routeLine) map.removeLayer(routeLine);
-        routeLine = L.polyline(coords, { color: "#10B981", weight: 5, opacity: 0.85 }).addTo(map);
-        map.fitBounds(routeLine.getBounds(), { padding: [45, 90] });
+        var route = rData.routes[0];
+        var coords = route.geometry.coordinates.map(function(c) { return [c[1], c[0]]; });
+        if (map) {
+          if (routeLine) map.removeLayer(routeLine);
+          routeLine = L.polyline(coords, { color: "#10B981", weight: 5, opacity: 0.85 }).addTo(map);
+          map.fitBounds(routeLine.getBounds(), { padding: [45, 90] });
+        }
 
-        const km = Math.round(route.distance / 1000);
-        const hrs = (route.duration / 3600).toFixed(1);
-        document.getElementById("routeSummary").textContent
+        var km = Math.round(route.distance / 1000);
+        var hrs = (route.duration / 3600).toFixed(1);
+        document.getElementById("routeSummary").textContent = "🛣️ To " + dest + " • " + km + " km (~" + hrs + " hr)";
+        document.getElementById("routeBanner").classList.add("show");
+
+        showToast("Scanning highway chargers...");
+        var steps = 5;
+        for (var i = 1; i <= steps; i++) {
+          var idx = Math.min(coords.length - 1, Math.floor((coords.length * i) / (steps + 1)));
+          await fetchSourcesAt(coords[idx][0], coords[idx][1], 25000);
+        }
+
+        if (routeMinKw >= 30) {
+          quickFilter = "fast";
+          document.querySelectorAll("[data-filter]").forEach(function(p) { p.classList.toggle("active", p.dataset.filter === "fast"); });
+        }
+        renderMarkers();
+        showToast("Highway scan ready (" + km + " km)");
+      } catch (_) {
+        showToast("Route fetch failed — check internet");
+      }
+    }
+
+    function clearRoute() {
+      if (map && routeLine) { map.removeLayer(routeLine); routeLine = null; }
+      document.getElementById("routeBanner").classList.remove("show");
+      if (map) map.setView(userCoords, 12);
+    }
+
+    function getStatus(st) { return checkins[st.id] || st.status; }
+
+    function renderMarkers() {
+      if (!markersLayer || typeof L === "undefined") return;
+      markersLayer.clearLayers();
+      stations.filter(function(st) {
+        var status = getStatus(st);
+        if (quickFilter === "fast" && st.kw < 30) return false;
+        if (quickFilter === "free" && status !== "free") return false;
+        if (connFilter !== "all" && !st.connectors.includes(connFilter)) return false;
+        if (searchQuery && !(st.name + " " + st.operator).toLowerCase().includes(searchQuery)) return false;
+        return true;
+      }).forEach(function(st) {
+        var status = getStatus(st);
+        var cls = status === "free" ? "pin-free" : status === "busy" ? "pin-busy" : status === "down" ? "pin-down" : "pin-unknown";
+        var icon = L.divIcon({
+          className: "",
+          html: '<div class="kw-pin ' + cls + '">' + st.kw + 'kW</div>',
+          iconSize: [52, 26], iconAnchor: [26, 13]
+        });
+        L.marker([st.lat, st.lng], { icon: icon }).on("click", function() { openStation(st); }).addTo(markersLayer);
+      });
+    }
+
+    function openStation(st) {
+      activeStation = st;
+      closeSheets();
+      var status = getStatus(st);
+      document.getElementById("stTitle").textContent = st.name;
+      document.getElementById("stSub").textContent = st.operator;
+
+      var statusBadge = status === "free" ? '<span class="badge green">● Free</span>'
+        : status === "busy" ? '<span class="badge amber">● Busy</span>'
+        : status === "down" ? '<span class="badge rose">● Down</span>'
+        : '<span class="badge blue">● Unverified</span>';
+
+      document.getElementById("stBadges").innerHTML = statusBadge + st.sources.map(function(s) { return '<span class="badge">' + s + '</span>'; }).join("");
+      document.getElementById("stPlugs").innerHTML = st.connectors.map(function(c) {
+        return '<div class="plug-card"><div class="plug-type">' + c + '</div><div class="plug-kw">' + (c === "CCS2" ? st.kw + " kW DC" : "7.4–22 kW AC") + '</div></div>';
+      }).join("");
+
+      document.querySelectorAll(".chk-btn").forEach(function(b) { b.classList.remove("selected"); });
+      document.getElementById("navBtn").href = "google.navigation:q=" + st.lat + "," + st.lng;
+      document.getElementById("stationSheet").classList.add("open");
+    }
+
+    function setCheckin(status) {
+      if (!activeStation) return;
+      checkins[activeStation.id] = status;
+      setStore("ev_checkins", JSON.stringify(checkins));
+      renderMarkers();
+      openStation(activeStation);
+      showToast("Status updated to " + status.toUpperCase());
+    }
+
+    function saveSettings() {
+      setStore("ocm_api_key", document.getElementById("ocmKeyInput").value.trim());
+      setStore("gplaces_api_key", document.getElementById("gplacesKeyInput").value.trim());
+      closeSheets();
+      fetchLiveNearby();
+    }
+
+    window.locateUser = function() {
+      if (!navigator.geolocation) return showToast("GPS unavailable");
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        userCoords = [pos.coords.latitude, pos.coords.longitude];
+        if (map) {
+          map.setView(userCoords, 13);
+          L.circleMarker(userCoords, { radius: 7, color: "#38BDF8", fillColor: "#38BDF8", fillOpacity: 0.9 }).addTo(map);
+        }
+        fetchLiveNearby();
+      }, function() { showToast("Allow Location permission in Settings"); });
+    };
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        showToast("Map library failed to load — check build/network", 6000);
+        return;
+      }
+      map = L.map("map", { zoomControl: false }).setView(userCoords, 12);
+      var carto = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+      carto.on("tileerror", function() {
+        tileErrors++;
+        if (tileErrors >= 3 && !switchedTiles) {
+          switchedTiles = true;
+          map.removeLayer(carto);
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "osm-dark-tiles" }).addTo(map);
+          showToast("Switched to backup OSM map tiles");
+        }
+      });
+
+      markersLayer = L.layerGroup().addTo(map);
+      map.on("click", closeSheets);
+
+      renderMarkers();
+      setTimeout(function() { map.invalidateSize(); }, 250);
+      window.locateUser();
+    }
+
+    initMap();
+  </script>
+</body>
+</html>
