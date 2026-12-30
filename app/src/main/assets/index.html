@@ -12,40 +12,39 @@
     #map { position: absolute; inset: 0; z-index: 1; background: #0B0F19; }
     .leaflet-control-attribution { display: none; }
 
-    /* Floating Top Bar */
     .top-ui { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 500; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
     .search-row { display: flex; gap: 8px; pointer-events: auto; }
-    .glass { background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    .glass { background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
     .search-box { flex: 1; display: flex; align-items: center; gap: 8px; border-radius: 999px; padding: 0 14px; height: 46px; }
     .search-box input { background: transparent; border: none; outline: none; color: #F8FAFC; font-size: 14px; width: 100%; }
     .search-box input::placeholder { color: #94A3B8; }
-    .icon-btn { width: 46px; height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #F8FAFC; font-size: 18px; cursor: pointer; }
+    .icon-btn { width: 46px; height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #F8FAFC; font-size: 18px; cursor: pointer; flex-shrink: 0; }
     .icon-btn:active { transform: scale(0.94); }
 
-    /* Quick Pills */
     .pills { display: flex; gap: 8px; pointer-events: auto; overflow-x: auto; scrollbar-width: none; }
     .pills::-webkit-scrollbar { display: none; }
     .pill { padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #CBD5E1; cursor: pointer; white-space: nowrap; transition: 0.15s; }
     .pill.active { background: #10B981; color: #022C22; border-color: #10B981; }
 
-    /* Floating Right Controls */
+    .route-banner { display: none; align-items: center; justify-content: space-between; padding: 9px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 600; pointer-events: auto; }
+    .route-banner.show { display: flex; }
+    .route-clear { background: rgba(244,63,94,0.2); color: #FB7185; border: none; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
     .fab-stack { position: fixed; right: 14px; bottom: 26px; z-index: 450; display: flex; flex-direction: column; gap: 10px; }
 
-    /* Custom Markers */
     .kw-pin { display: flex; align-items: center; justify-content: center; padding: 4px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; color: #020617; border: 2px solid #0B0F19; box-shadow: 0 4px 12px rgba(0,0,0,0.5); white-space: nowrap; }
     .pin-free { background: #10B981; }
     .pin-busy { background: #F59E0B; }
     .pin-down { background: #F43F5E; color: #FFF; }
     .pin-unknown { background: #38BDF8; }
 
-    /* Bottom Sheets */
-    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 600; background: #111827; border-top: 1px solid rgba(255,255,255,0.1); border-radius: 24px 24px 0 0; padding: 12px 18px 24px; transform: translateY(110%); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 75vh; overflow-y: auto; }
+    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 600; background: #111827; border-top: 1px solid rgba(255,255,255,0.1); border-radius: 24px 24px 0 0; padding: 12px 18px 24px; transform: translateY(110%); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 80vh; overflow-y: auto; }
     .sheet.open { transform: translateY(0); }
     .handle { width: 40px; height: 4px; background: #334155; border-radius: 99px; margin: 0 auto 14px; }
     .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
     .st-title { font-size: 18px; font-weight: 700; line-height: 1.25; }
     .st-sub { font-size: 13px; color: #94A3B8; margin-top: 3px; }
-    .close-btn { background: #1E293B; border: none; color: #CBD5E1; width: 32px; height: 32px; border-radius: 99px; font-size: 16px; cursor: pointer; }
+    .close-btn { background: #1E293B; border: none; color: #CBD5E1; width: 32px; height: 32px; border-radius: 99px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
 
     .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: #1E293B; color: #CBD5E1; }
@@ -64,9 +63,9 @@
     .chk-btn.selected { border-color: #10B981; background: rgba(16,185,129,0.18); color: #34D399; }
 
     .primary-btn { width: 100%; background: #10B981; color: #022C22; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
-    .field-label { font-size: 12px; color: #94A3B8; margin: 12px 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
-    .text-input { width: 100%; background: #0F172A; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; color: #F8FAFC; font-size: 13px; outline: none; }
-    .toast { position: fixed; top: 118px; left: 50%; transform: translateX(-50%); z-index: 700; background: rgba(15,23,42,0.95); border: 1px solid rgba(255,255,255,0.12); color: #F8FAFC; padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .field-label { font-size: 11.5px; color: #94A3B8; margin: 12px 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .text-input { width: 100%; background: #0F172A; border: 1px solid #334155; border-radius: 12px; padding: 11px 12px; color: #F8FAFC; font-size: 13.5px; outline: none; }
+    .toast { position: fixed; top: 122px; left: 50%; transform: translateX(-50%); z-index: 700; background: rgba(15,23,42,0.95); border: 1px solid rgba(255,255,255,0.12); color: #F8FAFC; padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap; }
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -79,12 +78,17 @@
         <span>🔍</span>
         <input id="searchInput" type="text" placeholder="Search area, brand, or station..." />
       </div>
-      <div class="icon-btn glass" id="filterBtn" title="Filters & Sources">⚙️</div>
+      <div class="icon-btn glass" id="routeBtn" title="Highway Route">🛣️</div>
+      <div class="icon-btn glass" id="filterBtn" title="Filters & APIs">⚙️</div>
     </div>
     <div class="pills">
       <div class="pill glass active" data-filter="all">All</div>
       <div class="pill glass" data-filter="fast">⚡ Fast DC (30kW+)</div>
       <div class="pill glass" data-filter="free">🟢 Free Now</div>
+    </div>
+    <div id="routeBanner" class="route-banner glass">
+      <span id="routeSummary">Route active</span>
+      <button class="route-clear" onclick="clearRoute()">Clear</button>
     </div>
   </div>
 
@@ -116,13 +120,34 @@
     <a id="navBtn" class="primary-btn" href="#">🧭 Navigate in Google Maps</a>
   </div>
 
-  <!-- Filter & API Key Sheet -->
+  <!-- Highway Route Planner Sheet -->
+  <div id="routeSheet" class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="st-title">Highway Route Planner</div>
+        <div class="st-sub">Scan fast chargers along your drive</div>
+      </div>
+      <button class="close-btn" onclick="closeSheets()">✕</button>
+    </div>
+    <div class="field-label">Destination City or Landmark</div>
+    <input id="destInput" class="text-input" type="text" placeholder="e.g. Jaipur, Chandigarh, Agra, Udaipur..." />
+    <div class="field-label">Minimum Speed</div>
+    <div class="pills" style="margin-bottom:14px;">
+      <div class="pill glass active" data-rkw="30">30 kW+ DC</div>
+      <div class="pill glass" data-rkw="60">60 kW+ Fast</div>
+      <div class="pill glass" data-rkw="0">All Chargers</div>
+    </div>
+    <button class="primary-btn" onclick="planRoute()">🛣️ Find Chargers on Route</button>
+  </div>
+
+  <!-- Filter & API Keys Sheet -->
   <div id="filterSheet" class="sheet">
     <div class="handle"></div>
     <div class="sheet-header">
       <div>
         <div class="st-title">Filters & Data Sources</div>
-        <div class="st-sub">Merge OpenStreetMap + Open Charge Map</div>
+        <div class="st-sub">Merge OSM + Open Charge Map + Google Places</div>
       </div>
       <button class="close-btn" onclick="closeSheets()">✕</button>
     </div>
@@ -133,7 +158,9 @@
       <div class="pill glass" data-conn="Type 2">Type 2 (AC)</div>
     </div>
     <div class="field-label">Open Charge Map API Key (Optional)</div>
-    <input id="ocmKeyInput" class="text-input" type="text" placeholder="Paste free OCM key to pull extra India CPOs..." />
+    <input id="ocmKeyInput" class="text-input" type="text" placeholder="Free key from openchargemap.org" />
+    <div class="field-label">Google Places API (New) Key (Optional)</div>
+    <input id="gplacesKeyInput" class="text-input" type="text" placeholder="Pulls Google Search-only chargers & live plugs" />
     <button class="primary-btn" style="margin-top:16px;" onclick="saveSettings()">Save & Sync Nearby</button>
   </div>
 
@@ -151,22 +178,26 @@
     let stations = [...BASE_STATIONS];
     let quickFilter = "all";
     let connFilter = "all";
+    let routeMinKw = 30;
     let searchQuery = "";
     let activeStation = null;
+    let userCoords = [28.6289, 77.0815];
+    let routeLine = null;
     let markersLayer = L.layerGroup();
 
-    const map = L.map("map", { zoomControl: false }).setView([28.6289, 77.0815], 12);
+    const map = L.map("map", { zoomControl: false }).setView(userCoords, 12);
     L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 19 }).addTo(map);
     markersLayer.addTo(map);
 
     const checkins = JSON.parse(localStorage.getItem("ev_checkins") || "{}");
     document.getElementById("ocmKeyInput").value = localStorage.getItem("ocm_api_key") || "";
+    document.getElementById("gplacesKeyInput").value = localStorage.getItem("gplaces_api_key") || "";
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     function distMeters(lat1, lon1, lat2, lon2) {
@@ -181,20 +212,19 @@
         match.kw = Math.max(match.kw, incoming.kw);
         incoming.connectors.forEach(c => { if (!match.connectors.includes(c)) match.connectors.push(c); });
         incoming.sources.forEach(src => { if (!match.sources.includes(src)) match.sources.push(src); });
+        if (incoming.status !== "unknown" && match.status === "unknown") match.status = incoming.status;
         if (!match.sources.includes("Merged")) match.sources.push("Merged");
       } else {
         stations.push(incoming);
       }
     }
 
-    async function fetchLiveNearby() {
-      const c = map.getCenter();
-      showToast("Syncing OSM & OCM...");
+    async function fetchSourcesAt(lat, lng, radiusMeters = 15000) {
       let added = 0;
 
-      // 1. Live OpenStreetMap Overpass API (No Key Needed)
+      // 1. Live OpenStreetMap Overpass API
       try {
-        const q = `[out:json][timeout:12];node["amenity"="charging_station"](around:15000,${c.lat},${c.lng});out 40;`;
+        const q = `[out:json][timeout:12];node["amenity"="charging_station"](around:${radiusMeters},${lat},${lng});out 35;`;
         const res = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q));
         const data = await res.json();
         (data.elements || []).forEach(el => {
@@ -216,11 +246,12 @@
         });
       } catch (_) {}
 
-      // 2. Live Open Charge Map API (If User Added Free Key)
+      // 2. Live Open Charge Map API (Optional Key)
       const ocmKey = localStorage.getItem("ocm_api_key");
       if (ocmKey) {
         try {
-          const url = `https://api.openchargemap.io/v3/poi/?output=json&latitude=${c.lat}&longitude=${c.lng}&distance=15&maxresults=30&compact=true&verbose=false&key=${encodeURIComponent(ocmKey)}`;
+          const km = Math.round(radiusMeters / 1000);
+          const url = `https://api.openchargemap.io/v3/poi/?output=json&latitude=${lat}&longitude=${lng}&distance=${km}&maxresults=25&compact=true&verbose=false&key=${encodeURIComponent(ocmKey)}`;
           const res = await fetch(url);
           const list = await res.json();
           (list || []).forEach(p => {
@@ -239,108 +270,84 @@
         } catch (_) {}
       }
 
+      // 3. Google Places API (New) with evChargeOptions (Optional Key)
+      const gKey = localStorage.getItem("gplaces_api_key");
+      if (gKey) {
+        try {
+          const res = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Goog-Api-Key": gKey,
+              "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
+            },
+            body: JSON.stringify({
+              includedTypes: ["electric_vehicle_charging_station"],
+              maxResultCount: 20,
+              locationRestriction: { circle: { center: { latitude: lat, longitude: lng }, radius: Math.min(radiusMeters, 50000) } }
+            })
+          });
+          const data = await res.json();
+          (data.places || []).forEach(p => {
+            if (!p.location) return;
+            const aggs = p.evChargeOptions?.connectorAggregations || [];
+            let maxKw = 30, avail = 0, total = 0;
+            const conns = [];
+            aggs.forEach(a => {
+              if (a.maxChargeRateKw) maxKw = Math.max(maxKw, Math.round(a.maxChargeRateKw));
+              if (a.type?.includes("CCS")) { if (!conns.includes("CCS2")) conns.push("CCS2"); }
+              else if (a.type?.includes("TYPE_2")) { if (!conns.includes("Type 2")) conns.push("Type 2"); }
+              if (typeof a.availableCount === "number") avail += a.availableCount;
+              if (typeof a.count === "number") total += a.count;
+            });
+            if (!conns.length) conns.push(maxKw >= 30 ? "CCS2" : "Type 2");
+            const liveStatus = total > 0 ? (avail > 0 ? "free" : "busy") : "unknown";
+            mergeStation({
+              id: "gp_" + p.id,
+              name: p.displayName?.text || "Google Maps EV Charger",
+              operator: total > 0 ? `Google Live (${avail}/${total} free)` : "Google Maps Listing",
+              lat: p.location.latitude, lng: p.location.longitude,
+              kw: maxKw, connectors: conns, status: liveStatus, sources: ["Google Live"]
+            });
+            added++;
+          });
+        } catch (_) {}
+      }
+
+      return added;
+    }
+
+    async function fetchLiveNearby() {
+      const c = map.getCenter();
+      showToast("Syncing live chargers...");
+      const added = await fetchSourcesAt(c.lat, c.lng, 15000);
       renderMarkers();
       showToast(added > 0 ? `Synced ${added} live stations` : "Showing cached Delhi NCR hubs");
     }
 
-    function getStatus(st) {
-      return checkins[st.id] || st.status;
-    }
-
-    function renderMarkers() {
-      markersLayer.clearLayers();
-      stations.filter(st => {
-        const status = getStatus(st);
-        if (quickFilter === "fast" && st.kw < 30) return false;
-        if (quickFilter === "free" && status !== "free") return false;
-        if (connFilter !== "all" && !st.connectors.includes(connFilter)) return false;
-        if (searchQuery && !(st.name + " " + st.operator).toLowerCase().includes(searchQuery)) return false;
-        return true;
-      }).forEach(st => {
-        const status = getStatus(st);
-        const cls = status === "free" ? "pin-free" : status === "busy" ? "pin-busy" : status === "down" ? "pin-down" : "pin-unknown";
-        const icon = L.divIcon({
-          className: "",
-          html: `<div class="kw-pin ${cls}">${st.kw}kW</div>`,
-          iconSize: [52, 26], iconAnchor: [26, 13]
-        });
-        L.marker([st.lat, st.lng], { icon }).on("click", () => openStation(st)).addTo(markersLayer);
-      });
-    }
-
-    function closeSheets() {
-      document.getElementById("stationSheet").classList.remove("open");
-      document.getElementById("filterSheet").classList.remove("open");
-    }
-
-    function openStation(st) {
-      activeStation = st;
+    async function planRoute() {
+      const dest = document.getElementById("destInput").value.trim();
+      if (!dest) return showToast("Enter a destination first");
       closeSheets();
-      const status = getStatus(st);
-      document.getElementById("stTitle").textContent = st.name;
-      document.getElementById("stSub").textContent = st.operator;
+      showToast("Calculating highway route...");
 
-      const statusBadge = status === "free" ? `<span class="badge green">● Free</span>`
-        : status === "busy" ? `<span class="badge amber">● Busy</span>`
-        : status === "down" ? `<span class="badge rose">● Down</span>`
-        : `<span class="badge blue">● Unverified</span>`;
+      try {
+        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(dest + ", India")}`);
+        const geo = await geoRes.json();
+        if (!geo.length) return showToast("Destination not found");
+        const dLat = parseFloat(geo[0].lat), dLng = parseFloat(geo[0].lon);
 
-      document.getElementById("stBadges").innerHTML = statusBadge + st.sources.map(s => `<span class="badge">${s}</span>`).join("");
-      document.getElementById("stPlugs").innerHTML = st.connectors.map(c =>
-        `<div class="plug-card"><div class="plug-type">${c}</div><div class="plug-kw">${c === "CCS2" ? st.kw + " kW DC" : "7.4–22 kW AC"}</div></div>`
-      ).join("");
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${userCoords[1]},${userCoords[0]};${dLng},${dLat}?overview=full&geometries=geojson`;
+        const rRes = await fetch(osrmUrl);
+        const rData = await rRes.json();
+        if (!rData.routes?.length) return showToast("Could not build route");
 
-      document.querySelectorAll(".chk-btn").forEach(b => b.classList.remove("selected"));
-      document.getElementById("navBtn").href = `google.navigation:q=${st.lat},${st.lng}`;
-      document.getElementById("stationSheet").classList.add("open");
-    }
+        const route = rData.routes[0];
+        const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+        if (routeLine) map.removeLayer(routeLine);
+        routeLine = L.polyline(coords, { color: "#10B981", weight: 5, opacity: 0.85 }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [45, 90] });
 
-    function setCheckin(status) {
-      if (!activeStation) return;
-      checkins[activeStation.id] = status;
-      localStorage.setItem("ev_checkins", JSON.stringify(checkins));
-      renderMarkers();
-      openStation(activeStation);
-      showToast("Status updated to " + status.toUpperCase());
-    }
-
-    function saveSettings() {
-      localStorage.setItem("ocm_api_key", document.getElementById("ocmKeyInput").value.trim());
-      closeSheets();
-      fetchLiveNearby();
-    }
-
-    function locateUser() {
-      if (!navigator.geolocation) return showToast("GPS unavailable");
-      navigator.geolocation.getCurrentPosition(pos => {
-        map.setView([pos.coords.latitude, pos.coords.longitude], 13);
-        L.circleMarker([pos.coords.latitude, pos.coords.longitude], { radius: 7, color: "#38BDF8", fillColor: "#38BDF8", fillOpacity: 0.9 }).addTo(map);
-        fetchLiveNearby();
-      }, () => showToast("Allow Location permission in Settings"));
-    }
-
-    document.querySelectorAll("[data-filter]").forEach(el => el.onclick = () => {
-      document.querySelectorAll("[data-filter]").forEach(p => p.classList.remove("active"));
-      el.classList.add("active");
-      quickFilter = el.dataset.filter;
-      renderMarkers();
-    });
-
-    document.querySelectorAll("[data-conn]").forEach(el => el.onclick = () => {
-      document.querySelectorAll("[data-conn]").forEach(p => p.classList.remove("active"));
-      el.classList.add("active");
-      connFilter = el.dataset.conn;
-      renderMarkers();
-    });
-
-    document.getElementById("searchInput").oninput = e => { searchQuery = e.target.value.toLowerCase(); renderMarkers(); };
-    document.getElementById("filterBtn").onclick = () => { closeSheets(); document.getElementById("filterSheet").classList.add("open"); };
-    document.getElementById("syncBtn").onclick = fetchLiveNearby;
-    document.getElementById("gpsBtn").onclick = locateUser;
-    map.on("click", closeSheets);
-
-    renderMarkers();
-    locateUser();
-  </script>
-</body>
-</html>
+        const km = Math.round(route.distance / 1000);
+        const hrs = (route.duration / 3600).toFixed(1);
+        document.getElementById("routeSummary").textContent
