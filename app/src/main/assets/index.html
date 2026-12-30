@@ -16,8 +16,19 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0F19; color: #F8FAFC; overflow: hidden; height: 100%; width: 100%; }
     #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 1; background: #0B0F19; }
-    .leaflet-control-attribution { display: none; }
     .osm-dark-tiles { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+    .leaflet-control-attribution {
+      background: rgba(11, 15, 25, 0.72) !important;
+      color: #94A3B8 !important;
+      font-size: 9px !important;
+      padding: 2px 6px !important;
+      border-radius: 6px 0 0 0 !important;
+      max-width: 72vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .leaflet-control-attribution a { color: #CBD5E1 !important; text-decoration: none; }
 
     .top-ui { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 500; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
     .search-row { display: flex; gap: 8px; pointer-events: auto; }
@@ -37,7 +48,7 @@
     .route-banner.show { display: flex; }
     .route-clear { background: rgba(244,63,94,0.2); color: #FB7185; border: none; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-    .fab-stack { position: fixed; right: 14px; bottom: 26px; z-index: 450; display: flex; flex-direction: column; gap: 10px; }
+    .fab-stack { position: fixed; right: 14px; bottom: 30px; z-index: 450; display: flex; flex-direction: column; gap: 10px; }
 
     .kw-pin { display: flex; align-items: center; justify-content: center; padding: 4px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; color: #020617; border: 2px solid #0B0F19; box-shadow: 0 4px 12px rgba(0,0,0,0.5); white-space: nowrap; }
     .pin-free { background: #10B981; }
@@ -45,7 +56,7 @@
     .pin-down { background: #F43F5E; color: #FFF; }
     .pin-unknown { background: #38BDF8; }
 
-    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 600; background: #111827; border-top: 1px solid rgba(255,255,255,0.1); border-radius: 24px 24px 0 0; padding: 12px 18px 24px; transform: translateY(110%); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 80vh; overflow-y: auto; }
+    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 600; background: #111827; border-top: 1px solid rgba(255,255,255,0.1); border-radius: 24px 24px 0 0; padding: 12px 18px 24px; transform: translateY(110%); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 82vh; overflow-y: auto; }
     .sheet.open { transform: translateY(0); }
     .handle { width: 40px; height: 4px; background: #334155; border-radius: 99px; margin: 0 auto 14px; }
     .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
@@ -72,6 +83,7 @@
     .primary-btn { width: 100%; background: #10B981; color: #022C22; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
     .field-label { font-size: 11.5px; color: #94A3B8; margin: 12px 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
     .text-input { width: 100%; background: #0F172A; border: 1px solid #334155; border-radius: 12px; padding: 11px 12px; color: #F8FAFC; font-size: 13.5px; outline: none; }
+    .hint { font-size: 11px; color: #64748B; margin-top: 4px; line-height: 1.35; }
     .toast { position: fixed; top: 122px; left: 50%; transform: translateX(-50%); z-index: 700; background: rgba(15,23,42,0.95); border: 1px solid rgba(255,255,255,0.12); color: #F8FAFC; padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
     .toast.show { opacity: 1; }
   </style>
@@ -164,6 +176,9 @@
       <div class="pill glass" data-conn="CCS2">CCS2 (DC)</div>
       <div class="pill glass" data-conn="Type 2">Type 2 (AC)</div>
     </div>
+    <div class="field-label">CARTO Basemap Key (Optional)</div>
+    <input id="cartoKeyInput" class="text-input" type="text" placeholder="Free key from carto.com/basemaps/apikey" />
+    <div class="hint">Leave blank to use free Esri Dark Gray tiles. Adding a free CARTO key enables Dark Matter tiles up to street zoom 20.</div>
     <div class="field-label">Open Charge Map API Key (Optional)</div>
     <input id="ocmKeyInput" class="text-input" type="text" placeholder="Free key from openchargemap.org" />
     <div class="field-label">Google Places API (New) Key (Optional)</div>
@@ -211,12 +226,14 @@
     let userCoords = [28.6289, 77.0815];
     let routeLine = null;
     let map = null;
+    let baseLayers = [];
     let markersLayer = null;
     let tileErrors = 0;
     let switchedTiles = false;
 
     let checkins = {};
     try { checkins = JSON.parse(getStore("ev_checkins", "{}")); } catch (_) { checkins = {}; }
+    document.getElementById("cartoKeyInput").value = getStore("carto_api_key", "");
     document.getElementById("ocmKeyInput").value = getStore("ocm_api_key", "");
     document.getElementById("gplacesKeyInput").value = getStore("gplaces_api_key", "");
 
@@ -274,31 +291,94 @@
       }
     }
 
+    function parseOverpassElement(el) {
+      var lat = el.lat !== undefined ? el.lat : (el.center && el.center.lat);
+      var lng = el.lon !== undefined ? el.lon : (el.center && el.center.lon);
+      if (lat === undefined || lng === undefined) return null;
+      var tags = el.tags || {};
+      var kwMatch = (tags["socket:type2_combo:output"] || tags["output"] || "").match(/\d+/);
+      var kw = kwMatch ? parseInt(kwMatch[0], 10) : 30;
+      var conns = [];
+      if (tags["socket:type2_combo"]) conns.push("CCS2");
+      if (tags["socket:type2"]) conns.push("Type 2");
+      if (!conns.length) conns.push(kw >= 30 ? "CCS2" : "Type 2");
+      return {
+        id: "osm_" + el.type + "_" + el.id,
+        name: tags.name || tags.operator || "EV Charging Station",
+        operator: tags.operator || tags.brand || "Public Charger",
+        lat: lat, lng: lng, kw: kw, connectors: conns,
+        status: "unknown", sources: ["OSM Live"]
+      };
+    }
+
+    function clearBaseLayers() {
+      baseLayers.forEach(function(layer) {
+        if (map && map.hasLayer(layer)) map.removeLayer(layer);
+      });
+      baseLayers = [];
+    }
+
+    function applyBasemap() {
+      if (!map) return;
+      clearBaseLayers();
+      tileErrors = 0;
+      switchedTiles = false;
+
+      var cartoKey = getStore("carto_api_key", "").trim();
+      if (cartoKey) {
+        var carto = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(cartoKey), {
+          subdomains: "abcd",
+          maxZoom: 20,
+          attribution: "&copy; OpenStreetMap contributors, &copy; CARTO"
+        }).addTo(map);
+        baseLayers.push(carto);
+        return;
+      }
+
+      var esriBase = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        maxNativeZoom: 16,
+        maxZoom: 19,
+        attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
+      }).addTo(map);
+
+      var esriLabels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+        maxNativeZoom: 16,
+        maxZoom: 19,
+        pane: "overlayPane"
+      }).addTo(map);
+
+      esriBase.on("tileerror", function() {
+        tileErrors++;
+        if (tileErrors >= 4 && !switchedTiles) {
+          switchedTiles = true;
+          clearBaseLayers();
+          var osmFallback = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            className: "osm-dark-tiles",
+            attribution: "&copy; OpenStreetMap contributors"
+          }).addTo(map);
+          baseLayers.push(osmFallback);
+          showToast("Switched to backup OSM map tiles");
+        }
+      });
+
+      baseLayers.push(esriBase, esriLabels);
+    }
+
     async function fetchSourcesAt(lat, lng, radiusMeters) {
       radiusMeters = radiusMeters || 15000;
       var added = 0;
 
       try {
-        var q = '[out:json][timeout:12];node["amenity"="charging_station"](around:' + radiusMeters + ',' + lat + ',' + lng + ');out 35;';
+        var q = '[out:json][timeout:15];nwr["amenity"="charging_station"](around:' + radiusMeters + ',' + lat + ',' + lng + ');out center 40;';
         var res = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q));
-        var data = await res.json();
-        (data.elements || []).forEach(function(el) {
-          var tags = el.tags || {};
-          var kwMatch = (tags["socket:type2_combo:output"] || tags["output"] || "").match(/\d+/);
-          var kw = kwMatch ? parseInt(kwMatch[0], 10) : 30;
-          var conns = [];
-          if (tags["socket:type2_combo"]) conns.push("CCS2");
-          if (tags["socket:type2"]) conns.push("Type 2");
-          if (!conns.length) conns.push(kw >= 30 ? "CCS2" : "Type 2");
-          mergeStation({
-            id: "osm_" + el.id,
-            name: tags.name || tags.operator || "EV Charging Station",
-            operator: tags.operator || tags.brand || "Public Charger",
-            lat: el.lat, lng: el.lon, kw: kw, connectors: conns,
-            status: "unknown", sources: ["OSM Live"]
+        if (res.ok) {
+          var data = await res.json();
+          (data.elements || []).forEach(function(el) {
+            var st = parseOverpassElement(el);
+            if (st) { mergeStation(st); added++; }
           });
-          added++;
-        });
+        }
       } catch (_) {}
 
       var ocmKey = getStore("ocm_api_key", "");
@@ -378,6 +458,15 @@
       showToast(added > 0 ? "Synced " + added + " live stations" : "Showing cached Delhi NCR hubs");
     }
 
+    function minDistToSamples(lat, lng, samples) {
+      var minD = Infinity;
+      for (var i = 0; i < samples.length; i++) {
+        var d = distMeters(lat, lng, samples[i][0], samples[i][1]);
+        if (d < minD) minD = d;
+      }
+      return minD;
+    }
+
     async function planRoute() {
       var dest = document.getElementById("destInput").value.trim();
       if (!dest) return showToast("Enter a destination first");
@@ -397,10 +486,12 @@
 
         var route = rData.routes[0];
         var coords = route.geometry.coordinates.map(function(c) { return [c[1], c[0]]; });
+        var bounds = null;
         if (map) {
           if (routeLine) map.removeLayer(routeLine);
           routeLine = L.polyline(coords, { color: "#10B981", weight: 5, opacity: 0.85 }).addTo(map);
-          map.fitBounds(routeLine.getBounds(), { padding: [45, 90] });
+          bounds = routeLine.getBounds();
+          map.fitBounds(bounds, { padding: [45, 90] });
         }
 
         var km = Math.round(route.distance / 1000);
@@ -408,19 +499,45 @@
         document.getElementById("routeSummary").textContent = "🛣️ To " + dest + " • " + km + " km (~" + hrs + " hr)";
         document.getElementById("routeBanner").classList.add("show");
 
-        showToast("Scanning highway chargers...");
-        var steps = 5;
-        for (var i = 1; i <= steps; i++) {
-          var idx = Math.min(coords.length - 1, Math.floor((coords.length * i) / (steps + 1)));
-          await fetchSourcesAt(coords[idx][0], coords[idx][1], 25000);
+        // Sample route points for corridor filtering
+        var sampleCount = Math.min(40, coords.length);
+        var samples = [];
+        for (var i = 0; i < sampleCount; i++) {
+          var idx = Math.floor((i * (coords.length - 1)) / Math.max(1, sampleCount - 1));
+          samples.push(coords[idx]);
         }
+
+        // Single Overpass bounding-box request to avoid rate limits
+        showToast("Scanning corridor chargers...");
+        var south = bounds ? bounds.getSouth() - 0.15 : Math.min(userCoords[0], dLat) - 0.15;
+        var north = bounds ? bounds.getNorth() + 0.15 : Math.max(userCoords[0], dLat) + 0.15;
+        var west = bounds ? bounds.getWest() - 0.15 : Math.min(userCoords[1], dLng) - 0.15;
+        var east = bounds ? bounds.getEast() + 0.15 : Math.max(userCoords[1], dLng) + 0.15;
+
+        var corridorAdded = 0;
+        try {
+          var bboxQ = '[out:json][timeout:20];nwr["amenity"="charging_station"](' +
+            south.toFixed(4) + ',' + west.toFixed(4) + ',' + north.toFixed(4) + ',' + east.toFixed(4) +
+            ');out center 150;';
+          var ovRes = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(bboxQ));
+          if (ovRes.ok) {
+            var ovData = await ovRes.json();
+            (ovData.elements || []).forEach(function(el) {
+              var st = parseOverpassElement(el);
+              if (st && minDistToSamples(st.lat, st.lng, samples) <= 20000) {
+                mergeStation(st);
+                corridorAdded++;
+              }
+            });
+          }
+        } catch (_) {}
 
         if (routeMinKw >= 30) {
           quickFilter = "fast";
           document.querySelectorAll("[data-filter]").forEach(function(p) { p.classList.toggle("active", p.dataset.filter === "fast"); });
         }
         renderMarkers();
-        showToast("Highway scan ready (" + km + " km)");
+        showToast(corridorAdded > 0 ? "Found " + corridorAdded + " chargers on route (" + km + " km)" : "Route drawn (" + km + " km) — add OCM/Google key for more");
       } catch (_) {
         showToast("Route fetch failed — check internet");
       }
@@ -488,8 +605,10 @@
     }
 
     function saveSettings() {
+      setStore("carto_api_key", document.getElementById("cartoKeyInput").value.trim());
       setStore("ocm_api_key", document.getElementById("ocmKeyInput").value.trim());
       setStore("gplaces_api_key", document.getElementById("gplacesKeyInput").value.trim());
+      applyBasemap();
       closeSheets();
       fetchLiveNearby();
     }
@@ -511,17 +630,8 @@
         showToast("Map library failed to load — check build/network", 6000);
         return;
       }
-      map = L.map("map", { zoomControl: false }).setView(userCoords, 12);
-      var carto = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
-      carto.on("tileerror", function() {
-        tileErrors++;
-        if (tileErrors >= 3 && !switchedTiles) {
-          switchedTiles = true;
-          map.removeLayer(carto);
-          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "osm-dark-tiles" }).addTo(map);
-          showToast("Switched to backup OSM map tiles");
-        }
-      });
+      map = L.map("map", { zoomControl: false, attributionControl: true }).setView(userCoords, 12);
+      applyBasemap();
 
       markersLayer = L.layerGroup().addTo(map);
       map.on("click", closeSheets);
