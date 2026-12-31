@@ -372,6 +372,7 @@
     .live-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .live-head { font-size: 13.5px; font-weight: 700; color: #F8FAFC; }
     .live-meta { font-size: 11px; color: #94A3B8; margin-top: 4px; line-height: 1.4; }
+    .live-diag { font-size: 10.5px; color: #7DD3FC; margin-top: 6px; line-height: 1.35; word-break: break-word; }
     .live-refresh-btn {
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -422,6 +423,19 @@
     .field-label { font-size: 11px; color: #94A3B8; margin: 13px 0 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.45px; }
     .text-input { width: 100%; background: #0B1120; border: 1px solid #334155; border-radius: 12px; padding: 11px 12px; color: #F8FAFC; font-size: 13.5px; outline: none; }
     .hint { font-size: 11px; color: #94A3B8; margin-top: 5px; line-height: 1.4; }
+    .test-box {
+      display: none;
+      background: #0B1120;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #CBD5E1;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .test-box.show { display: block; }
     .cov-box {
       background: rgba(16, 185, 129, 0.1);
       border: 1px solid rgba(16, 185, 129, 0.25);
@@ -531,6 +545,7 @@
         </div>
         <button id="stLiveRefreshBtn" class="live-refresh-btn">🔄 Check Live</button>
       </div>
+      <div id="stLiveDiag" class="live-diag" style="display:none;"></div>
       <div id="stLiveGroups" class="live-groups" style="display:none;"></div>
     </div>
     <div id="stStats" class="stat-grid"></div>
@@ -629,7 +644,9 @@
     <div class="hint">Checks live free / busy / faulted bays (3-min refresh) when you tap a station or press Sync.</div>
     <div class="field-label">Google Places API (New) Key (Billing Required, Free Cap)</div>
     <input id="gplacesKeyInput" class="text-input" type="text" placeholder="Optional — needs Cloud Billing linked" />
-    <div class="hint">evChargeOptions uses the Enterprise + Atmosphere tier: 7,000 free calls/mo per SKU (India) or 1,000/mo (global). Set a daily quota cap (e.g. 20/day) in Cloud Console to guarantee zero charges.</div>
+    <div class="hint">evChargeOptions uses the Enterprise + Atmosphere tier: 7,000 free calls/mo per SKU (India) or 1,000/mo (global). Set a daily quota cap (e.g. 50/day) in Cloud Console to guarantee zero charges.</div>
+    <button id="testKeysBtn" class="sec-btn" style="width:100%;margin-top:10px;border-color:rgba(56,189,248,0.35);color:#7DD3FC;">🧪 Test Live Keys Around Here</button>
+    <div id="testKeysResult" class="test-box"></div>
     <div class="field-label">Open Charge Map API Key (Optional Location Feed)</div>
     <input id="ocmKeyInput" class="text-input" type="text" placeholder="openchargemap.org/profile/applications" />
     <div class="field-label">Auto-Load Behavior</div>
@@ -896,6 +913,7 @@
             acPts: acPts,
             status: "unknown",
             liveInfo: null,
+            lastDiag: "",
             googlePlaceId: "",
             tomtomAvailId: "",
             sources: ["India DB"],
@@ -916,7 +934,7 @@
             lat: h.lat, lng: h.lng, kw: h.kw,
             connectors: h.connectors.slice(), place: h.place,
             tariff: h.tariff, dcPts: h.dcPts, acPts: h.acPts,
-            status: "unknown", liveInfo: null, googlePlaceId: "", tomtomAvailId: "",
+            status: "unknown", liveInfo: null, lastDiag: "", googlePlaceId: "", tomtomAvailId: "",
             sources: h.sources.slice(), _onRoute: false
           }, false);
         }
@@ -1331,7 +1349,7 @@
             groups: groups
           };
         }
-        return { maxKw: maxKw, conns: conns, dcPts: dcPts, acPts: acPts, liveInfo: liveInfo };
+        return { maxKw: maxKw, conns: conns, dcPts: dcPts, acPts: acPts, totalConns: total, liveInfo: liveInfo };
       }
       function parseGooglePlace(p) {
         if (!p.location) return null;
@@ -1349,6 +1367,7 @@
           tariff: 0, dcPts: parsed.dcPts, acPts: parsed.acPts,
           status: statusFromLive(parsed.liveInfo),
           liveInfo: parsed.liveInfo,
+          lastDiag: "",
           sources: parsed.liveInfo ? ["Google Live"] : ["Google Maps"],
           _onRoute: false
         };
@@ -1443,6 +1462,7 @@
           acPts: acPts,
           status: "unknown",
           liveInfo: null,
+          lastDiag: "",
           sources: ["TomTom"],
           _onRoute: false
         };
@@ -1468,18 +1488,31 @@
           lat: lat, lng: lng, kw: kw, connectors: conns,
           place: tags["addr:city"] || tags["addr:suburb"] || tags["addr:state"] || "",
           tariff: 0, dcPts: tags["socket:type2_combo"] ? 1 : 0, acPts: tags["socket:type2"] ? 1 : 0,
-          status: "unknown", liveInfo: null, sources: ["OSM Live"], _onRoute: false
+          status: "unknown", liveInfo: null, lastDiag: "", sources: ["OSM Live"], _onRoute: false
         };
       }
+      async function readErrSnippet(res) {
+        try {
+          var txt = await res.text();
+          var j = JSON.parse(txt);
+          var msg = (j && j.error && j.error.message) || (j && j.detailedError && j.detailedError.message) || (j && j.errorText) || txt;
+          return String(msg || "").slice(0, 95);
+        } catch (e) {
+          return "HTTP " + res.status;
+        }
+      }
       async function fetchTomTomAvail(availId, tKey) {
-        if (!availId || !tKey) return null;
+        if (!availId || !tKey) return { info: null, diag: "" };
         try {
           var url = "https://api.tomtom.com/search/2/chargingAvailability.json?key=" + encodeURIComponent(tKey) + "&chargingAvailability=" + encodeURIComponent(availId);
           var res = await fetch(url);
-          if (!res.ok) return null;
+          if (!res.ok) return { info: null, diag: "HTTP " + res.status };
           var data = await res.json();
-          return parseTomTomAvailability(data);
-        } catch (e) { return null; }
+          var info = parseTomTomAvailability(data);
+          return { info: info, diag: info ? "live OK" : "0 live bays" };
+        } catch (e) {
+          return { info: null, diag: e.message || "network err" };
+        }
       }
       async function refreshStationLive(st, isManual) {
         if (!st) return;
@@ -1493,74 +1526,117 @@
         liveCheckingId = st.id;
         renderLiveCard(st, true);
         var updatedInfo = null;
+        var diagParts = [];
         try {
           if (gKey) {
-            if (st.googlePlaceId) {
-              var dRes = await fetch("https://places.googleapis.com/v1/places/" + encodeURIComponent(st.googlePlaceId), {
-                headers: {
-                  "X-Goog-Api-Key": gKey,
-                  "X-Goog-FieldMask": "id,displayName,location,evChargeOptions"
-                }
-              });
-              if (dRes.ok) {
-                var pData = await dRes.json();
-                var parsed = parseGoogleLive(pData.evChargeOptions);
-                if (parsed.liveInfo) updatedInfo = parsed.liveInfo;
-              }
-            } else {
-              var nRes = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "X-Goog-Api-Key": gKey,
-                  "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
-                },
-                body: JSON.stringify({
-                  includedTypes: ["electric_vehicle_charging_station"],
-                  maxResultCount: 5,
-                  locationRestriction: { circle: { center: { latitude: st.lat, longitude: st.lng }, radius: 400 } }
-                })
-              });
-              if (nRes.ok) {
-                var nData = await nRes.json();
-                var bestG = null, bestGD = 260;
-                (nData.places || []).forEach(function(p) {
-                  if (!p.location) return;
-                  var d = distMeters(st.lat, st.lng, p.location.latitude, p.location.longitude);
-                  if (d < bestGD) { bestGD = d; bestG = p; }
+            try {
+              if (st.googlePlaceId) {
+                var dRes = await fetch("https://places.googleapis.com/v1/places/" + encodeURIComponent(st.googlePlaceId), {
+                  headers: {
+                    "X-Goog-Api-Key": gKey,
+                    "X-Goog-FieldMask": "id,displayName,location,evChargeOptions"
+                  }
                 });
-                if (bestG) {
-                  st.googlePlaceId = bestG.id || st.googlePlaceId;
-                  var pg = parseGoogleLive(bestG.evChargeOptions);
-                  if (pg.maxKw > st.kw) st.kw = pg.maxKw;
-                  if (pg.liveInfo) updatedInfo = pg.liveInfo;
+                if (dRes.ok) {
+                  var pData = await dRes.json();
+                  var parsed = parseGoogleLive(pData.evChargeOptions);
+                  if (parsed.liveInfo) {
+                    updatedInfo = parsed.liveInfo;
+                    diagParts.push("Google: live OK");
+                  } else {
+                    diagParts.push("Google: 200 OK (" + parsed.totalConns + " plugs, no live counts)");
+                  }
+                } else {
+                  diagParts.push("Google: " + dRes.status + " " + (await readErrSnippet(dRes)));
+                }
+              } else {
+                var nRes = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-Goog-Api-Key": gKey,
+                    "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
+                  },
+                  body: JSON.stringify({
+                    includedTypes: ["electric_vehicle_charging_station"],
+                    maxResultCount: 10,
+                    locationRestriction: { circle: { center: { latitude: st.lat, longitude: st.lng }, radius: 600 } }
+                  })
+                });
+                if (nRes.ok) {
+                  var nData = await nRes.json();
+                  var places = nData.places || [];
+                  var bestG = null, bestScore = -1;
+                  places.forEach(function(p) {
+                    if (!p.location) return;
+                    var d = distMeters(st.lat, st.lng, p.location.latitude, p.location.longitude);
+                    if (d > 450) return;
+                    var pg0 = parseGoogleLive(p.evChargeOptions);
+                    var score = (pg0.liveInfo ? 1000 : 0) + (pg0.totalConns > 0 ? 100 : 0) - d;
+                    if (score > bestScore) { bestScore = score; bestG = p; }
+                  });
+                  if (bestG) {
+                    st.googlePlaceId = bestG.id || st.googlePlaceId;
+                    var pg = parseGoogleLive(bestG.evChargeOptions);
+                    if (pg.maxKw > st.kw) st.kw = pg.maxKw;
+                    if (pg.liveInfo) {
+                      updatedInfo = pg.liveInfo;
+                      diagParts.push("Google: live OK");
+                    } else {
+                      diagParts.push("Google: 200 OK (matched " + ((bestG.displayName && bestG.displayName.text) || "site").slice(0, 22) + ", no live bays)");
+                    }
+                  } else {
+                    diagParts.push("Google: 200 OK (" + places.length + " nearby, none within 450m)");
+                  }
+                } else {
+                  diagParts.push("Google: " + nRes.status + " " + (await readErrSnippet(nRes)));
                 }
               }
+            } catch (ge) {
+              diagParts.push("Google: " + (ge.message || "network/CORS error"));
             }
           }
           if (!updatedInfo && tKey) {
-            if (!st.tomtomAvailId) {
-              var tsUrl = "https://api.tomtom.com/search/2/categorySearch/electric%20vehicle%20station.json?key=" +
-                encodeURIComponent(tKey) + "&categorySet=7309&lat=" + st.lat.toFixed(5) + "&lon=" + st.lng.toFixed(5) +
-                "&radius=400&limit=5";
-              var tsRes = await fetch(tsUrl);
-              if (tsRes.ok) {
-                var tsData = await tsRes.json();
-                var bestT = null, bestTD = 260;
-                (tsData.results || []).forEach(function(r) {
-                  if (!r.position) return;
-                  var aid = r.dataSources && r.dataSources.chargingAvailability && r.dataSources.chargingAvailability.id;
-                  if (!aid) return;
-                  var d = distMeters(st.lat, st.lng, r.position.lat, r.position.lon);
-                  if (d < bestTD) { bestTD = d; bestT = aid; }
-                });
-                if (bestT) st.tomtomAvailId = bestT;
+            try {
+              if (!st.tomtomAvailId) {
+                var tsUrl = "https://api.tomtom.com/search/2/categorySearch/electric%20vehicle%20station.json?key=" +
+                  encodeURIComponent(tKey) + "&categorySet=7309&lat=" + st.lat.toFixed(5) + "&lon=" + st.lng.toFixed(5) +
+                  "&radius=600&limit=10";
+                var tsRes = await fetch(tsUrl);
+                if (tsRes.ok) {
+                  var tsData = await tsRes.json();
+                  var tResults = tsData.results || [];
+                  var bestT = null, bestTD = 450;
+                  tResults.forEach(function(r) {
+                    if (!r.position) return;
+                    var aid = r.dataSources && r.dataSources.chargingAvailability && r.dataSources.chargingAvailability.id;
+                    if (!aid) return;
+                    var d = distMeters(st.lat, st.lng, r.position.lat, r.position.lon);
+                    if (d < bestTD) { bestTD = d; bestT = aid; }
+                  });
+                  if (bestT) {
+                    st.tomtomAvailId = bestT;
+                  } else {
+                    diagParts.push("TomTom: 200 OK (" + tResults.length + " sites, 0 live IDs)");
+                  }
+                } else {
+                  diagParts.push("TomTom: " + tsRes.status + " " + (await readErrSnippet(tsRes)));
+                }
               }
-            }
-            if (st.tomtomAvailId) {
-              updatedInfo = await fetchTomTomAvail(st.tomtomAvailId, tKey);
+              if (st.tomtomAvailId) {
+                var tRes2 = await fetchTomTomAvail(st.tomtomAvailId, tKey);
+                if (tRes2.info) {
+                  updatedInfo = tRes2.info;
+                  diagParts.push("TomTom: live OK");
+                } else {
+                  diagParts.push("TomTom: " + (tRes2.diag || "no live bays"));
+                }
+              }
+            } catch (te) {
+              diagParts.push("TomTom: " + (te.message || "network err"));
             }
           }
+          st.lastDiag = diagParts.join(" · ");
           if (updatedInfo) {
             applyLiveInfo(st, updatedInfo);
             if (st.sources.indexOf(updatedInfo.source) === -1) st.sources.push(updatedInfo.source);
@@ -1568,10 +1644,8 @@
             scheduleRender();
             if (isManual) showToast("Live: " + updatedInfo.available + "/" + updatedInfo.total + " free");
           } else if (isManual) {
-            showToast("No live telemetry published for this site");
+            showToast(st.lastDiag || "No live telemetry published for this site", 3800);
           }
-        } catch (e) {
-          if (isManual) showToast("Live check failed — check key or internet");
         } finally {
           liveCheckingId = null;
           if (activeStation && activeStation.id === st.id) {
@@ -1579,10 +1653,70 @@
           }
         }
       }
+      async function testLiveKeys() {
+        var box = document.getElementById("testKeysResult");
+        var gKey = document.getElementById("gplacesKeyInput").value.trim();
+        var tKey = document.getElementById("tomtomKeyInput").value.trim();
+        box.classList.add("show");
+        if (!gKey && !tKey) {
+          box.textContent = "Paste a TomTom or Google Places key above first.";
+          return;
+        }
+        box.textContent = "Testing keys around map center...";
+        var c = map ? map.getCenter() : { lat: userCoords[0], lng: userCoords[1] };
+        var lines = [];
+        if (tKey) {
+          try {
+            var u = "https://api.tomtom.com/search/2/categorySearch/electric%20vehicle%20station.json?key=" +
+              encodeURIComponent(tKey) + "&categorySet=7309&lat=" + c.lat.toFixed(5) + "&lon=" + c.lng.toFixed(5) + "&radius=15000&limit=10";
+            var r = await fetch(u);
+            if (r.ok) {
+              var d = await r.json();
+              var list = d.results || [];
+              var withIds = list.filter(function(x) { return x.dataSources && x.dataSources.chargingAvailability && x.dataSources.chargingAvailability.id; }).length;
+              lines.push("TomTom: 200 OK (" + list.length + " chargers in 15km, " + withIds + " with live ID)");
+            } else {
+              lines.push("TomTom: ERROR " + r.status + " — " + (await readErrSnippet(r)));
+            }
+          } catch (e) {
+            lines.push("TomTom: Network error — " + (e.message || e));
+          }
+        }
+        if (gKey) {
+          try {
+            var gr = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Goog-Api-Key": gKey,
+                "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
+              },
+              body: JSON.stringify({
+                includedTypes: ["electric_vehicle_charging_station"],
+                maxResultCount: 10,
+                locationRestriction: { circle: { center: { latitude: c.lat, longitude: c.lng }, radius: 15000 } }
+              })
+            });
+            if (gr.ok) {
+              var gd = await gr.json();
+              var pl = gd.places || [];
+              var withLive = 0;
+              pl.forEach(function(p) { if (parseGoogleLive(p.evChargeOptions).liveInfo) withLive++; });
+              lines.push("Google Places: 200 OK (" + pl.length + " chargers in 15km, " + withLive + " with live bays)");
+            } else {
+              lines.push("Google Places: ERROR " + gr.status + " — " + (await readErrSnippet(gr)));
+            }
+          } catch (e) {
+            lines.push("Google Places: Network/CORS error — " + (e.message || e));
+          }
+        }
+        box.textContent = lines.join(" | ");
+      }
       function renderLiveCard(st, loading) {
         var card = document.getElementById("stLiveCard");
         var head = document.getElementById("stLiveHead");
         var meta = document.getElementById("stLiveMeta");
+        var diag = document.getElementById("stLiveDiag");
         var grps = document.getElementById("stLiveGroups");
         var btn = document.getElementById("stLiveRefreshBtn");
         card.className = "live-card";
@@ -1591,6 +1725,7 @@
         if (loading && !st.liveInfo) {
           head.textContent = "Checking live bay status...";
           meta.textContent = "Querying configured TomTom / Google feeds";
+          diag.style.display = "none";
           grps.style.display = "none";
           return;
         }
@@ -1605,6 +1740,7 @@
           if (info.outOfService > 0) parts.push(info.outOfService + " Faulted");
           head.textContent = (parts.length ? parts.join(" · ") : "Live Connected") + " (of " + info.total + ")";
           meta.textContent = info.source + " • Updated " + timeAgo(info.updatedAt);
+          diag.style.display = "none";
           if (info.groups && info.groups.length) {
             grps.style.display = "flex";
             grps.innerHTML = info.groups.map(function(g) {
@@ -1627,6 +1763,12 @@
         } else {
           head.textContent = "No live feed from TomTom / Google";
           meta.textContent = "This site isn't sharing live bays externally yet. Tap Check Live to retry or open the CPO app below.";
+        }
+        if (st.lastDiag) {
+          diag.textContent = st.lastDiag;
+          diag.style.display = "block";
+        } else {
+          diag.style.display = "none";
         }
         grps.style.display = "none";
       }
@@ -1676,7 +1818,7 @@
                   kw: Math.round(maxKw), connectors: conns,
                   place: p.AddressInfo.Town || p.AddressInfo.StateOrProvince || "",
                   tariff: 0, dcPts: dcPts, acPts: acPts,
-                  status: "unknown", liveInfo: null, sources: ["OCM Live"], _onRoute: false
+                  status: "unknown", liveInfo: null, lastDiag: "", sources: ["OCM Live"], _onRoute: false
                 }, true)) addedNew++;
               });
             }
@@ -1755,10 +1897,10 @@
                   }
                 });
                 for (var c = 0; c < toCheck.length; c++) {
-                  var availInfo = await fetchTomTomAvail(toCheck[c].tomtomAvailId, tKey);
-                  if (availInfo) {
+                  var availRes = await fetchTomTomAvail(toCheck[c].tomtomAvailId, tKey);
+                  if (availRes.info) {
                     var target = findDuplicate(toCheck[c].lat, toCheck[c].lng, 65) || toCheck[c];
-                    applyLiveInfo(target, availInfo);
+                    applyLiveInfo(target, availRes.info);
                   }
                 }
               }
@@ -2320,6 +2462,7 @@
         document.getElementById("planRouteBtn").onclick = planRoute;
         document.getElementById("saveSettingsBtn").onclick = saveSettings;
         document.getElementById("resetFiltersBtn").onclick = resetFilters;
+        document.getElementById("testKeysBtn").onclick = testLiveKeys;
         document.getElementById("viewToggle").onclick = function() { toggleView(false); };
         document.getElementById("syncBtn").onclick = function() { fetchLiveNearby({ force: true, source: "manual" }); };
         document.getElementById("gpsBtn").onclick = function() { locateUser(true); };
