@@ -102,7 +102,13 @@
     }
     .icon-btn:active { transform: scale(0.93); }
     .icon-btn.spinning .btn-glyph { display: inline-block; animation: evSpin 0.85s linear infinite; }
+    .icon-btn.gps-locating {
+      border-color: #38BDF8 !important;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 8px 26px rgba(0, 0, 0, 0.48) !important;
+      animation: evPulse 1.1s ease-in-out infinite;
+    }
     @keyframes evSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes evPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
     .dot-ind {
       display: none;
       position: absolute;
@@ -204,6 +210,7 @@
       pointer-events: auto;
       max-width: 92vw;
       word-break: break-word;
+      cursor: pointer;
     }
     .diag-bar.show { display: block; }
     .toast {
@@ -335,7 +342,7 @@
       padding: 12px 18px 26px;
       transform: translateY(110%);
       transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-      max-height: 84vh;
+      max-height: 86vh;
       overflow-y: auto;
       max-width: 560px;
       margin: 0 auto;
@@ -346,20 +353,43 @@
     .st-title { font-size: 18px; font-weight: 700; line-height: 1.25; }
     .st-sub { font-size: 13px; color: #94A3B8; margin-top: 3px; }
     .close-btn { background: #1E293B; border: none; color: #CBD5E1; width: 32px; height: 32px; border-radius: 99px; font-size: 15px; cursor: pointer; flex-shrink: 0; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .badge { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 99px; background: #1E293B; color: #CBD5E1; }
     .badge.green { background: rgba(16, 185, 129, 0.16); color: #34D399; }
     .badge.amber { background: rgba(245, 158, 11, 0.16); color: #FBBF24; }
     .badge.rose { background: rgba(244, 63, 94, 0.16); color: #FB7185; }
     .badge.blue { background: rgba(56, 189, 248, 0.16); color: #38BDF8; }
-    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .live-card {
+      background: #0B1120;
+      border: 1px solid #1E293B;
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+    .live-card.free { border-color: rgba(16, 185, 129, 0.4); background: rgba(6, 78, 59, 0.22); }
+    .live-card.busy { border-color: rgba(245, 158, 11, 0.4); background: rgba(120, 53, 15, 0.2); }
+    .live-card.down { border-color: rgba(244, 63, 94, 0.4); background: rgba(136, 19, 55, 0.2); }
+    .live-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .live-head { font-size: 13.5px; font-weight: 700; color: #F8FAFC; }
+    .live-meta { font-size: 11px; color: #94A3B8; margin-top: 4px; line-height: 1.4; }
+    .live-refresh-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7DD3FC;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .live-groups { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .live-grp-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #E2E8F0; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .stat-card { background: #1E293B; border-radius: 14px; padding: 10px 12px; }
     .stat-label { font-size: 11px; color: #94A3B8; font-weight: 600; }
     .stat-val { font-size: 14.5px; color: #F8FAFC; font-weight: 700; margin-top: 3px; }
     .stat-val.green { color: #34D399; }
-    .checkin-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .chk-btn { border: 1px solid #334155; background: #0B1120; color: #E2E8F0; border-radius: 12px; padding: 9px 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .chk-btn.selected { border-color: #10B981; background: rgba(16, 185, 129, 0.18); color: #34D399; }
     .primary-btn {
       width: 100%;
       background: #10B981;
@@ -451,7 +481,7 @@
         <button id="clearSearchBtn" class="clear-x" aria-label="Clear search">✕</button>
       </div>
       <div class="icon-btn glass" id="routeBtn" title="Highway Route Planner">🛣️</div>
-      <div class="icon-btn glass" id="filterBtn" title="Filters & Data Sources">
+      <div class="icon-btn glass" id="filterBtn" title="Filters & Live APIs">
         <span>⚙️</span>
         <span id="filterDot" class="dot-ind"></span>
       </div>
@@ -462,7 +492,7 @@
       <div id="dbPill" class="pill glass pill-db">🇮🇳 Live</div>
       <div class="pill glass" data-qfilter="fast">⚡ 30kW+</div>
       <div class="pill glass" data-qfilter="ultra">🚀 60kW+</div>
-      <div class="pill glass" data-qfilter="free">🟢 Free</div>
+      <div class="pill glass" data-qfilter="free">🟢 Live Free</div>
     </div>
     <div id="routeBanner" class="route-banner glass">
       <span id="routeSummary" class="route-text">Route active</span>
@@ -471,7 +501,7 @@
         <button class="mini-btn danger" id="clearRouteBtn">Clear</button>
       </div>
     </div>
-    <div id="diagBar" class="diag-bar"></div>
+    <div id="diagBar" class="diag-bar" title="Tap to dismiss"></div>
     <div id="toast" class="toast">Ready</div>
   </div>
   <div class="bottom-bar">
@@ -479,7 +509,7 @@
   </div>
   <div class="fab-stack">
     <div class="icon-btn glass" id="indiaBtn" title="All-India Overview">🇮🇳</div>
-    <div class="icon-btn glass" id="syncBtn" title="Force Refresh Visible Area"><span class="btn-glyph">🔄</span></div>
+    <div class="icon-btn glass" id="syncBtn" title="Sync Live Feeds in View"><span class="btn-glyph">🔄</span></div>
     <div class="icon-btn glass" id="gpsBtn" title="My Location">📍</div>
   </div>
   <div id="backdrop" class="backdrop"></div>
@@ -493,18 +523,22 @@
       <button class="close-btn" data-close>✕</button>
     </div>
     <div id="stBadges" class="badge-row"></div>
+    <div id="stLiveCard" class="live-card">
+      <div class="live-top">
+        <div>
+          <div id="stLiveHead" class="live-head">Checking live status...</div>
+          <div id="stLiveMeta" class="live-meta"></div>
+        </div>
+        <button id="stLiveRefreshBtn" class="live-refresh-btn">🔄 Check Live</button>
+      </div>
+      <div id="stLiveGroups" class="live-groups" style="display:none;"></div>
+    </div>
     <div id="stStats" class="stat-grid"></div>
     <div id="stConns" class="badge-row" style="margin-top:-4px;"></div>
-    <div class="field-label">Live Status Check-in (This Device)</div>
-    <div class="checkin-row">
-      <button class="chk-btn" data-chk="free">🟢 Free</button>
-      <button class="chk-btn" data-chk="busy">🟡 Busy</button>
-      <button class="chk-btn" data-chk="down">🔴 Down</button>
-    </div>
     <a id="navBtn" class="primary-btn" href="#">🧭 Navigate in Google Maps</a>
     <div class="sec-row">
       <a id="mapplsBtn" class="sec-btn" target="_blank" rel="noopener noreferrer" href="#">🗺️ Open in Mappls</a>
-      <a id="cpoBtn" class="sec-btn" target="_blank" rel="noopener noreferrer" href="#">🔌 Check Live App</a>
+      <a id="cpoBtn" class="sec-btn" target="_blank" rel="noopener noreferrer" href="#">🔌 Open CPO App</a>
     </div>
   </div>
   <div id="routeSheet" class="sheet">
@@ -512,7 +546,7 @@
     <div class="sheet-header">
       <div>
         <div class="st-title">All-India Highway Planner</div>
-        <div class="st-sub">Instant offline corridor scan + live API checkpoints</div>
+        <div class="st-sub">Offline corridor scan + live API checkpoints</div>
       </div>
       <button class="close-btn" data-close>✕</button>
     </div>
@@ -556,8 +590,8 @@
     <div class="handle"></div>
     <div class="sheet-header">
       <div>
-        <div class="st-title">Coverage, Filters &amp; APIs</div>
-        <div class="st-sub">Offline India DB + OSM + Open Charge Map + Google</div>
+        <div class="st-title">Coverage, Filters &amp; Live APIs</div>
+        <div class="st-sub">Live status via TomTom EV &amp; Google Places (New)</div>
       </div>
       <button class="close-btn" data-close>✕</button>
     </div>
@@ -585,34 +619,39 @@
       <div class="pill glass" data-net="statiq">Statiq</div>
       <div class="pill glass" data-net="jio">Jio-bp</div>
       <div class="pill glass" data-net="chargezone">ChargeZone</div>
+      <div class="pill glass" data-net="chargejet">ChargeJet</div>
       <div class="pill glass" data-net="psu">HPCL/BPCL/IOCL</div>
       <div class="pill glass" data-net="glida">Glida/Zeon</div>
     </div>
+    <div class="field-label">Live Bay Status Providers (Real Availability Only)</div>
+    <div class="field-label" style="margin-top:8px;">TomTom API Key (Free Tier — No Credit Card)</div>
+    <input id="tomtomKeyInput" class="text-input" type="text" placeholder="developer.tomtom.com (no card required)" />
+    <div class="hint">Checks live free / busy / faulted bays (3-min refresh) when you tap a station or press Sync.</div>
+    <div class="field-label">Google Places API (New) Key (Billing Required, Free Cap)</div>
+    <input id="gplacesKeyInput" class="text-input" type="text" placeholder="Optional — needs Cloud Billing linked" />
+    <div class="hint">evChargeOptions uses the Enterprise + Atmosphere tier: 7,000 free calls/mo per SKU (India) or 1,000/mo (global). Set a daily quota cap (e.g. 20/day) in Cloud Console to guarantee zero charges.</div>
+    <div class="field-label">Open Charge Map API Key (Optional Location Feed)</div>
+    <input id="ocmKeyInput" class="text-input" type="text" placeholder="openchargemap.org/profile/applications" />
     <div class="field-label">Auto-Load Behavior</div>
     <label class="toggle-row">
       <div>
-        <div class="toggle-title">Auto-load live updates on pan</div>
-        <div class="toggle-sub">Layers fresh OSM &amp; OCM stations after panning (zoom 10+)</div>
+        <div class="toggle-title">Auto-load OSM &amp; OCM on pan</div>
+        <div class="toggle-sub">Discovers newly added stations after panning (zoom 10+)</div>
       </div>
       <input id="autoPanToggle" type="checkbox" checked />
     </label>
     <label class="toggle-row">
       <div>
-        <div class="toggle-title">Include Google Places on auto-pan</div>
-        <div class="toggle-sub">Keep OFF to prevent extra quota use while scrolling</div>
+        <div class="toggle-title">Check Google &amp; TomTom on auto-pan</div>
+        <div class="toggle-sub">Keep OFF to save free quota (still checks on tap &amp; Sync)</div>
       </div>
-      <input id="autoGoogleToggle" type="checkbox" />
+      <input id="autoLiveToggle" type="checkbox" />
     </label>
-    <div class="field-label">Open Charge Map API Key (Recommended — Free)</div>
-    <input id="ocmKeyInput" class="text-input" type="text" placeholder="openchargemap.org/profile/applications" />
-    <div class="hint">Also synced to Android Auto when wired with AndroidBridge.</div>
-    <div class="field-label">Google Places API (New) Key (Optional)</div>
-    <input id="gplacesKeyInput" class="text-input" type="text" placeholder="Adds live connector availability counts" />
     <div class="field-label">CARTO Basemap Key (Optional)</div>
     <input id="cartoKeyInput" class="text-input" type="text" placeholder="Leave blank for free Esri Dark Gray tiles" />
     <div class="field-label">Import Local india_stations.json (Optional)</div>
     <input id="jsonImportInput" type="file" accept=".json" class="text-input" style="padding:8px;" />
-    <div class="hint">Data attribution: reclaimchennai/india-ev-charging-dataset (ODbL 1.0) · OpenStreetMap · Esri · Open Charge Map.</div>
+    <div class="hint">Closed CPO apps (Statiq, Tata, ChargeZone, ChargeJet) don't publish free public APIs yet — pins stay neutral blue/cyan unless Google or TomTom reports live telemetry. Data: reclaimchennai/india-ev-charging-dataset (ODbL 1.0) · OSM · Esri.</div>
     <div class="sec-row" style="margin-top:14px;">
       <button id="resetFiltersBtn" class="sec-btn">Reset Filters</button>
       <button id="saveSettingsBtn" class="primary-btn" style="padding:10px;">Save &amp; Sync</button>
@@ -624,7 +663,7 @@
       function showDiag(msg) {
         var el = document.getElementById("diagBar");
         if (!el) return;
-        el.textContent = String(msg);
+        el.textContent = String(msg) + " (tap to dismiss)";
         el.classList.add("show");
       }
       function hideDiag() {
@@ -663,18 +702,18 @@
         showDiag("Error L" + (line || "?") + ": " + msg);
       };
       var CURATED_HUBS = [
-        { id: "c1", name: "Unity One Mall Hub", operator: "Tata Power EZ Charge", lat: 28.6289, lng: 77.0815, kw: 60, connectors: ["CCS2", "Type 2"], place: "New Delhi", tariff: 0, dcPts: 1, acPts: 1, status: "free", sources: ["Curated"] },
-        { id: "c2", name: "Janakpuri District Centre", operator: "Statiq", lat: 28.6295, lng: 77.0785, kw: 60, connectors: ["CCS2"], place: "New Delhi", tariff: 0, dcPts: 2, acPts: 0, status: "free", sources: ["Curated"] },
-        { id: "c3", name: "Pacific Mall Tagore Garden", operator: "Jio-bp pulse", lat: 28.6425, lng: 77.1065, kw: 120, connectors: ["CCS2"], place: "New Delhi", tariff: 0, dcPts: 2, acPts: 0, status: "busy", sources: ["Curated"] },
-        { id: "c4", name: "Vegas Mall Dwarka", operator: "ChargeZone", lat: 28.6009, lng: 77.0298, kw: 60, connectors: ["CCS2", "Type 2"], place: "New Delhi", tariff: 0, dcPts: 1, acPts: 1, status: "free", sources: ["Curated"] },
-        { id: "c5", name: "Aerocity Worldmark 1", operator: "Statiq / Tata Power", lat: 28.5512, lng: 77.1211, kw: 120, connectors: ["CCS2"], place: "New Delhi", tariff: 0, dcPts: 2, acPts: 0, status: "free", sources: ["Curated"] },
-        { id: "c6", name: "Connaught Place Outer Circle", operator: "EESL / NDMC", lat: 28.6328, lng: 77.2197, kw: 30, connectors: ["CCS2", "Type 2"], place: "New Delhi", tariff: 0, dcPts: 1, acPts: 1, status: "down", sources: ["Curated"] },
-        { id: "c7", name: "DLF CyberHub Fast Plaza", operator: "Jio-bp pulse", lat: 28.4950, lng: 77.0895, kw: 120, connectors: ["CCS2"], place: "Gurugram", tariff: 0, dcPts: 2, acPts: 0, status: "free", sources: ["Curated"] },
-        { id: "c8", name: "Nexus Elante Mall Fast Hub", operator: "Statiq x Tata Power", lat: 30.7062, lng: 76.8010, kw: 240, connectors: ["CCS2", "Type 2"], place: "Chandigarh", tariff: 0, dcPts: 2, acPts: 1, status: "free", sources: ["Curated"] },
-        { id: "c9", name: "Radisson RED Mohali Hub", operator: "Sunfuel / Statiq", lat: 30.6710, lng: 76.7420, kw: 60, connectors: ["CCS2"], place: "Mohali", tariff: 0, dcPts: 1, acPts: 0, status: "free", sources: ["Curated"] },
-        { id: "c10", name: "Holiday Inn Zirakpur Highway", operator: "Sunfuel / Tata Power", lat: 30.6415, lng: 76.8210, kw: 60, connectors: ["CCS2", "Type 2"], place: "Zirakpur", tariff: 0, dcPts: 1, acPts: 1, status: "free", sources: ["Curated"] },
-        { id: "c11", name: "Amrik Sukhdev Murthal NH-44", operator: "Tata Power / Statiq", lat: 29.0553, lng: 77.0322, kw: 60, connectors: ["CCS2"], place: "Murthal", tariff: 0, dcPts: 2, acPts: 0, status: "free", sources: ["Curated"] },
-        { id: "c12", name: "Karnal Haveli NH-44 Stop", operator: "Jio-bp pulse / Glida", lat: 29.7420, lng: 76.9790, kw: 120, connectors: ["CCS2"], place: "Karnal", tariff: 0, dcPts: 2, acPts: 0, status: "free", sources: ["Curated"] }
+        { id: "c1", name: "Unity One Mall Hub", operator: "Tata Power EZ Charge", lat: 28.6289, lng: 77.0815, kw: 60, connectors: ["CCS2", "Type 2"], place: "New Delhi", tariff: 0, dcPts: 1, acPts: 1, status: "unknown", sources: ["Curated"] },
+        { id: "c2", name: "Janakpuri District Centre", operator: "Statiq", lat: 28.6295, lng: 77.0785, kw: 60, connectors: ["CCS2"], place: "New Delhi", tariff: 0, dcPts: 2, acPts: 0, status: "unknown", sources: ["Curated"] },
+        { id: "c3", name: "Pacific Mall Tagore Garden", operator: "Jio-bp pulse", lat: 28.6425, lng: 77.1065, kw: 120, connectors: ["CCS2"], place: "New Delhi", tariff: 0, dcPts: 2, acPts: 0, status: "unknown", sources: ["Curated"] },
+        { id: "c4", name: "Vegas Mall Dwarka", operator: "ChargeZone", lat: 28.6009, lng: 77.0298, kw: 60, connectors: ["CCS2", "Type 2"], place: "New Delhi", tariff: 0, dcPts: 1, acPts: 1, status: "unknown", sources: ["Curated"] },
+        { id: "c5", name: "Aerocity Worldmark 1", operator: "Statiq / Tata Power", lat: 28.5512, lng: 77.1211, kw: 120, connectors: ["CCS2"], place: "New Delhi", tariff: 0, dcPts: 2, acPts: 0, status: "unknown", sources: ["Curated"] },
+        { id: "c6", name: "Connaught Place Outer Circle", operator: "EESL / NDMC", lat: 28.6328, lng: 77.2197, kw: 30, connectors: ["CCS2", "Type 2"], place: "New Delhi", tariff: 0, dcPts: 1, acPts: 1, status: "unknown", sources: ["Curated"] },
+        { id: "c7", name: "DLF CyberHub Fast Plaza", operator: "Jio-bp pulse", lat: 28.4950, lng: 77.0895, kw: 120, connectors: ["CCS2"], place: "Gurugram", tariff: 0, dcPts: 2, acPts: 0, status: "unknown", sources: ["Curated"] },
+        { id: "c8", name: "Nexus Elante Mall Fast Hub", operator: "Statiq x Tata Power", lat: 30.7062, lng: 76.8010, kw: 240, connectors: ["CCS2", "Type 2"], place: "Chandigarh", tariff: 0, dcPts: 2, acPts: 1, status: "unknown", sources: ["Curated"] },
+        { id: "c9", name: "Radisson RED Mohali Hub", operator: "Sunfuel / Statiq", lat: 30.6710, lng: 76.7420, kw: 60, connectors: ["CCS2"], place: "Mohali", tariff: 0, dcPts: 1, acPts: 0, status: "unknown", sources: ["Curated"] },
+        { id: "c10", name: "Holiday Inn Zirakpur Highway", operator: "Sunfuel / Tata Power", lat: 30.6415, lng: 76.8210, kw: 60, connectors: ["CCS2", "Type 2"], place: "Zirakpur", tariff: 0, dcPts: 1, acPts: 1, status: "unknown", sources: ["Curated"] },
+        { id: "c11", name: "Amrik Sukhdev Murthal NH-44", operator: "Tata Power / Statiq", lat: 29.0553, lng: 77.0322, kw: 60, connectors: ["CCS2"], place: "Murthal", tariff: 0, dcPts: 2, acPts: 0, status: "unknown", sources: ["Curated"] },
+        { id: "c12", name: "Karnal Haveli NH-44 Stop", operator: "Jio-bp pulse / Glida", lat: 29.7420, lng: 76.9790, kw: 120, connectors: ["CCS2"], place: "Karnal", tariff: 0, dcPts: 2, acPts: 0, status: "unknown", sources: ["Curated"] }
       ];
       var allStations = [];
       var stationById = new Map();
@@ -683,6 +722,7 @@
       var bundledDcCount = 0;
       var bundledStates = 0;
       var liveAddedCount = 0;
+      var liveStatusCount = 0;
       var quickFilter = "all";
       var connFilter = "all";
       var minKwFilter = 0;
@@ -692,12 +732,15 @@
       var corridorOnly = true;
       var currentView = "map";
       var activeStation = null;
+      var liveCheckingId = null;
       var userCoords = [28.6289, 77.0815];
       var routeLine = null;
       var routeEndpoints = [];
       var routeSamples = [];
       var routeStops = [];
       var userDot = null;
+      var userAccuracyCircle = null;
+      var gpsBusy = false;
       var map = null;
       var baseLayers = [];
       var markersLayer = null;
@@ -709,19 +752,19 @@
       var AUTO_DEBOUNCE_MS = 950;
       var AUTO_COOLDOWN_MS = 1800;
       var CELL_TTL_MS = 10 * 60 * 1000;
+      var LIVE_FRESH_MS = 2 * 60 * 1000;
       var autoPanTimer = null;
       var isFetching = false;
       var pendingAutoFetch = false;
       var lastAutoFetchAt = 0;
       var suppressAutoUntil = 0;
       var fetchedCells = [];
-      var checkins = {};
-      try { checkins = JSON.parse(getStore("ev_checkins", "{}")); } catch (e) { checkins = {}; }
       document.getElementById("cartoKeyInput").value = getStore("carto_api_key", "");
       document.getElementById("ocmKeyInput").value = getStore("ocm_api_key", "");
       document.getElementById("gplacesKeyInput").value = getStore("gplaces_api_key", "");
+      document.getElementById("tomtomKeyInput").value = getStore("tomtom_api_key", "");
       document.getElementById("autoPanToggle").checked = getStore("auto_pan_enabled", "true") !== "false";
-      document.getElementById("autoGoogleToggle").checked = getStore("auto_pan_google", "false") === "true";
+      document.getElementById("autoLiveToggle").checked = getStore("auto_pan_google", "false") === "true";
       function distMeters(lat1, lon1, lat2, lon2) {
         var R = 6371000;
         var dLat = (lat2 - lat1) * 0.017453292519943295;
@@ -762,7 +805,25 @@
       function isGenericName(name) {
         if (!name) return true;
         var low = name.toLowerCase();
-        return low === "ev charging station" || low === "public charger" || low === "ocm station" || low === "google maps ev charger" || low === "charging station";
+        return low === "ev charging station" || low === "public charger" || low === "ocm station" || low === "google maps ev charger" || low === "charging station" || low === "tomtom ev station";
+      }
+      function statusFromLive(info) {
+        if (!info) return "unknown";
+        if (info.available > 0) return "free";
+        if (info.occupied > 0 || info.reserved > 0) return "busy";
+        if (info.outOfService > 0) return "down";
+        return "unknown";
+      }
+      function applyLiveInfo(st, info) {
+        if (!st || !info) return;
+        var hadLive = Boolean(st.liveInfo);
+        var shouldReplace = !st.liveInfo ||
+          (info.fetchedAt >= (st.liveInfo.fetchedAt || 0) - 5000);
+        if (shouldReplace) {
+          st.liveInfo = info;
+          st.status = statusFromLive(info);
+          if (!hadLive) liveStatusCount++;
+        }
       }
       function mergeStation(incoming, isLive) {
         var match = findDuplicate(incoming.lat, incoming.lng, 65);
@@ -774,6 +835,8 @@
           if (!match.place && incoming.place) match.place = incoming.place;
           if (isGenericName(match.name) && !isGenericName(incoming.name)) match.name = incoming.name;
           if (isGenericName(match.operator) && incoming.operator) match.operator = incoming.operator;
+          if (incoming.googlePlaceId && !match.googlePlaceId) match.googlePlaceId = incoming.googlePlaceId;
+          if (incoming.tomtomAvailId && !match.tomtomAvailId) match.tomtomAvailId = incoming.tomtomAvailId;
           for (var i = 0; i < incoming.connectors.length; i++) {
             if (match.connectors.indexOf(incoming.connectors[i]) === -1) {
               match.connectors.push(incoming.connectors[i]);
@@ -784,10 +847,11 @@
               match.sources.push(incoming.sources[j]);
             }
           }
-          if (incoming.status !== "unknown" && match.status === "unknown") match.status = incoming.status;
+          if (incoming.liveInfo) applyLiveInfo(match, incoming.liveInfo);
           if (match.sources.length > 1 && match.sources.indexOf("Merged") === -1) match.sources.push("Merged");
           return false;
         }
+        if (incoming.liveInfo) liveStatusCount++;
         allStations.push(incoming);
         stationById.set(incoming.id, incoming);
         addToBucket(incoming);
@@ -831,6 +895,9 @@
             dcPts: dcPts,
             acPts: acPts,
             status: "unknown",
+            liveInfo: null,
+            googlePlaceId: "",
+            tomtomAvailId: "",
             sources: ["India DB"],
             _onRoute: false
           };
@@ -849,7 +916,8 @@
             lat: h.lat, lng: h.lng, kw: h.kw,
             connectors: h.connectors.slice(), place: h.place,
             tariff: h.tariff, dcPts: h.dcPts, acPts: h.acPts,
-            status: h.status, sources: h.sources.slice(), _onRoute: false
+            status: "unknown", liveInfo: null, googlePlaceId: "", tomtomAvailId: "",
+            sources: h.sources.slice(), _onRoute: false
           }, false);
         }
         try {
@@ -865,30 +933,46 @@
         if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k";
         return String(n);
       }
+      function timeAgo(ts) {
+        if (!ts) return "just now";
+        var ms = typeof ts === "number" ? ts : Date.parse(String(ts));
+        if (!isFinite(ms)) return "recent";
+        var diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        if (diffSec < 45) return "just now";
+        if (diffSec < 3600) return Math.floor(diffSec / 60) + "m ago";
+        if (diffSec < 86400) return Math.floor(diffSec / 3600) + "h ago";
+        return Math.floor(diffSec / 86400) + "d ago";
+      }
+      function hasAnyLiveKey() {
+        return Boolean(getStore("gplaces_api_key", "").trim() || getStore("tomtom_api_key", "").trim());
+      }
       function updateCoverageUI() {
         var dbPill = document.getElementById("dbPill");
         var covBox = document.getElementById("coverageBox");
         var covTitle = document.getElementById("covTitle");
         var covSub = document.getElementById("covSub");
+        var liveBadge = hasAnyLiveKey()
+          ? (liveStatusCount > 0 ? " · " + liveStatusCount + " live" : " · live ready")
+          : " · add live key";
         if (bundledCount > 0) {
           dbPill.textContent = "🇮🇳 " + fmtCompact(allStations.length);
           covBox.classList.remove("warn");
-          covTitle.textContent = "All-India Offline DB Active • " + allStations.length.toLocaleString() + " hubs";
+          covTitle.textContent = "All-India DB • " + allStations.length.toLocaleString() + " hubs" + liveBadge;
           covSub.textContent = bundledCount.toLocaleString() + " bundled car chargers" +
             (bundledStates ? " across " + bundledStates + " states/UTs" : "") +
-            " (" + bundledDcCount.toLocaleString() + " DC/fast) + " + liveAddedCount + " live synced.";
+            " (" + bundledDcCount.toLocaleString() + " DC/fast) + " + liveAddedCount + " API synced.";
         } else {
           dbPill.textContent = "🇮🇳 Live";
           covBox.classList.add("warn");
           covTitle.textContent = "Live-Only Mode (" + allStations.length + " loaded)";
           covSub.textContent = window._indiaDbMissing
             ? "india_stations.js was not bundled in this APK. Check Bundle India DB step in GitHub Actions."
-            : "Showing baseline hubs + live APIs. Tap Refresh or import india_stations.json below.";
+            : "Showing baseline hubs + live APIs. Tap Sync or import india_stations.json below.";
         }
         var extraActive = connFilter !== "all" || minKwFilter > 0 || netFilter !== "all";
         document.getElementById("filterDot").classList.toggle("show", extraActive);
       }
-      function getStatus(st) { return checkins[st.id] || st.status; }
+      function getStatus(st) { return st.status || "unknown"; }
       function matchesNetwork(st) {
         if (netFilter === "all") return true;
         var hay = (st.operator + " " + st.name).toLowerCase();
@@ -908,6 +992,9 @@
         return true;
       }
       function makePinLabel(st) {
+        if (st.liveInfo && st.liveInfo.total > 0 && st.liveInfo.available > 0) {
+          return st.liveInfo.available + "/" + st.liveInfo.total + (st.kw > 0 ? " " + st.kw + "k" : "");
+        }
         if (st.kw > 0) return st.kw + "kW";
         if (st.connectors.indexOf("CCS2") !== -1 || st.dcPts > 0) return "DC";
         return "AC";
@@ -922,11 +1009,12 @@
       function createStationMarker(st) {
         var label = makePinLabel(st);
         var cls = pinClass(st);
+        var w = label.length > 6 ? 62 : 50;
         var icon = L.divIcon({
           className: "",
           html: '<div class="kw-pin ' + cls + '">' + esc(label) + '</div>',
-          iconSize: [50, 24],
-          iconAnchor: [25, 12]
+          iconSize: [w, 24],
+          iconAnchor: [w / 2, 12]
         });
         var m = L.marker([st.lat, st.lng], { icon: icon });
         m.on("click", function(e) {
@@ -970,7 +1058,7 @@
           }
           return;
         }
-        var cellPx = zoom <= 6 ? 58 : 66;
+        var cellPx = zoom <= 6 ? 62 : 70;
         var clusters = new Map();
         for (var k = 0; k < visible.length; k++) {
           var s = visible[k];
@@ -989,13 +1077,52 @@
           if (s.lng < c.minLng) c.minLng = s.lng;
           if (s.lng > c.maxLng) c.maxLng = s.lng;
         }
+        var list = [];
         clusters.forEach(function(c) {
+          var avgLat = c.sumLat / c.count;
+          var avgLng = c.sumLng / c.count;
+          var px = map.latLngToContainerPoint([avgLat, avgLng]);
+          c.avgLat = avgLat;
+          c.avgLng = avgLng;
+          c.px = px.x;
+          c.py = px.y;
+          list.push(c);
+        });
+        var merged = [];
+        for (var a = 0; a < list.length; a++) {
+          var cur = list[a];
+          if (cur.count < 2) { merged.push(cur); continue; }
+          var absorbed = false;
+          for (var b = 0; b < merged.length; b++) {
+            var tgt = merged[b];
+            if (tgt.count < 2) continue;
+            var dx = cur.px - tgt.px;
+            var dy = cur.py - tgt.py;
+            if (dx * dx + dy * dy < 40 * 40) {
+              var tot = tgt.count + cur.count;
+              tgt.sumLat += cur.sumLat;
+              tgt.sumLng += cur.sumLng;
+              tgt.avgLat = tgt.sumLat / tot;
+              tgt.avgLng = tgt.sumLng / tot;
+              tgt.count = tot;
+              var np = map.latLngToContainerPoint([tgt.avgLat, tgt.avgLng]);
+              tgt.px = np.x;
+              tgt.py = np.y;
+              if (cur.minLat < tgt.minLat) tgt.minLat = cur.minLat;
+              if (cur.maxLat > tgt.maxLat) tgt.maxLat = cur.maxLat;
+              if (cur.minLng < tgt.minLng) tgt.minLng = cur.minLng;
+              if (cur.maxLng > tgt.maxLng) tgt.maxLng = cur.maxLng;
+              absorbed = true;
+              break;
+            }
+          }
+          if (!absorbed) merged.push(cur);
+        }
+        merged.forEach(function(c) {
           if (c.count === 1) {
             createStationMarker(c.sample).addTo(markersLayer);
             return;
           }
-          var avgLat = c.sumLat / c.count;
-          var avgLng = c.sumLng / c.count;
           var size = c.count >= 100 ? 44 : c.count >= 20 ? 38 : 32;
           var sizeCls = c.count >= 100 ? "cluster-lg" : c.count >= 20 ? "cluster-md" : "";
           var icon = L.divIcon({
@@ -1004,12 +1131,12 @@
             iconSize: [size, size],
             iconAnchor: [size / 2, size / 2]
           });
-          var m = L.marker([avgLat, avgLng], { icon: icon });
+          var m = L.marker([c.avgLat, c.avgLng], { icon: icon });
           m.on("click", function(e) {
             if (e && e.originalEvent) L.DomEvent.stopPropagation(e);
             suppressAutoUntil = Date.now() + 900;
             if (c.maxLat - c.minLat < 0.005 && c.maxLng - c.minLng < 0.005) {
-              map.setView([avgLat, avgLng], Math.min(16, zoom + 2));
+              map.setView([c.avgLat, c.avgLng], Math.min(16, zoom + 2));
             } else {
               map.fitBounds([[c.minLat, c.minLng], [c.maxLat, c.maxLng]], { padding: [55, 85], maxZoom: Math.min(15, zoom + 3) });
             }
@@ -1047,7 +1174,11 @@
         }
         var html = '<div class="list-hdr">' + esc(headerText) + '</div>';
         if (!items.length) {
-          html += '<div class="list-card glass" style="justify-content:center;color:#94A3B8;font-size:13px;">No matching stations in this view. Try zooming out or resetting filters.</div>';
+          html += '<div class="list-card glass" style="justify-content:center;color:#94A3B8;font-size:13px;">' +
+            (quickFilter === "free" && !hasAnyLiveKey()
+              ? "Add a free TomTom or Google Places key in ⚙️ to filter by live free bays."
+              : "No matching stations in this view. Try zooming out or resetting filters.") +
+            '</div>';
           wrap.innerHTML = html;
           return;
         }
@@ -1058,13 +1189,16 @@
             ? "km " + st._routeKm + " • " + (st._offRouteKm ? st._offRouteKm.toFixed(1) + " km off" : "on route")
             : dKm + " km away";
           var tariffStr = st.tariff > 0 ? '<span>₹' + esc(st.tariff) + '/kWh</span>' : '';
+          var liveStr = st.liveInfo
+            ? '<span style="color:#34D399;">• ' + esc(st.liveInfo.available) + '/' + esc(st.liveInfo.total) + ' free</span>'
+            : '';
           var status = getStatus(st);
-          var pinCls = status === "free" ? "pin-free" : status === "busy" ? "pin-busy" : status === "down" ? "pin-down" : "pin-unknown";
+          var pinCls = status === "free" ? "pin-free" : status === "busy" ? "pin-busy" : status === "down" ? "pin-down" : (st.kw >= 30 || st.dcPts > 0) ? "pin-fast-unknown" : "pin-unknown";
           html += '<div class="list-card glass" data-st-id="' + esc(st.id) + '">' +
             '<div style="min-width:0;flex:1;">' +
             '<div class="sd-title">' + esc(st.name) + '</div>' +
             '<div class="sd-sub">' + esc(st.operator) + ' • ' + esc(st.place) + '</div>' +
-            '<div class="list-meta"><span>' + esc(st.connectors.join(", ")) + '</span><span>• ' + esc(badgeTxt) + '</span>' + tariffStr + '</div>' +
+            '<div class="list-meta"><span>' + esc(st.connectors.join(", ")) + '</span><span>• ' + esc(badgeTxt) + '</span>' + tariffStr + liveStr + '</div>' +
             '</div>' +
             '<div class="kw-pin ' + pinCls + '" style="cursor:default;">' + esc(makePinLabel(st)) + '</div>' +
             '</div>';
@@ -1138,6 +1272,181 @@
         });
         baseLayers.push(esriBase, esriLabels);
       }
+      function normalizeConnName(raw) {
+        var s = String(raw || "").toUpperCase();
+        if (s.indexOf("CCS") !== -1) return "CCS2";
+        if (s.indexOf("TYPE_2") !== -1 || s.indexOf("TYPE2") !== -1) return "Type 2";
+        if (s.indexOf("CHADEMO") !== -1) return "CHAdeMO";
+        if (s.indexOf("GB") !== -1) return "GB/T";
+        return "Connector";
+      }
+      function parseGoogleLive(evChargeOptions) {
+        var aggs = (evChargeOptions && (evChargeOptions.connectorAggregation || evChargeOptions.connectorAggregations)) || [];
+        var maxKw = 0, total = 0, avail = 0, occ = 0, oos = 0, hasLive = false;
+        var conns = [], dcPts = 0, acPts = 0, groups = [], latestTs = "";
+        aggs.forEach(function(a) {
+          var rate = a.maxChargeRateKw ? Math.round(a.maxChargeRateKw) : 0;
+          if (rate > maxKw) maxKw = rate;
+          var count = typeof a.count === "number" ? a.count : 0;
+          var cname = normalizeConnName(a.type);
+          if (cname === "CCS2" || cname === "CHAdeMO" || cname === "GB/T") {
+            if (conns.indexOf(cname) === -1) conns.push(cname);
+            dcPts += count;
+          } else if (cname === "Type 2") {
+            if (conns.indexOf("Type 2") === -1) conns.push("Type 2");
+            acPts += count;
+          }
+          total += count;
+          var hasAvail = typeof a.availableCount === "number";
+          var hasOos = typeof a.outOfServiceCount === "number";
+          if (hasAvail || hasOos) {
+            hasLive = true;
+            var gAvail = hasAvail ? a.availableCount : 0;
+            var gOos = hasOos ? a.outOfServiceCount : 0;
+            var gOcc = hasAvail ? Math.max(0, count - gAvail - gOos) : 0;
+            avail += gAvail;
+            oos += gOos;
+            occ += gOcc;
+            groups.push({
+              type: cname, kw: rate, total: count,
+              available: gAvail, occupied: gOcc, reserved: 0, outOfService: gOos
+            });
+          }
+          if (a.availabilityLastUpdateTime && (!latestTs || a.availabilityLastUpdateTime > latestTs)) {
+            latestTs = a.availabilityLastUpdateTime;
+          }
+        });
+        if (!conns.length) conns.push(maxKw >= 25 ? "CCS2" : "Type 2");
+        var liveInfo = null;
+        if (hasLive && (avail + occ + oos) > 0) {
+          liveInfo = {
+            source: "Google Live",
+            total: total || (avail + occ + oos),
+            available: avail,
+            occupied: occ,
+            reserved: 0,
+            outOfService: oos,
+            updatedAt: latestTs || Date.now(),
+            fetchedAt: Date.now(),
+            groups: groups
+          };
+        }
+        return { maxKw: maxKw, conns: conns, dcPts: dcPts, acPts: acPts, liveInfo: liveInfo };
+      }
+      function parseGooglePlace(p) {
+        if (!p.location) return null;
+        var parsed = parseGoogleLive(p.evChargeOptions);
+        return {
+          id: "gp_" + p.id,
+          googlePlaceId: p.id || "",
+          tomtomAvailId: "",
+          name: (p.displayName && p.displayName.text) || "Google Maps EV Charger",
+          operator: parsed.liveInfo
+            ? "Google Live (" + parsed.liveInfo.available + "/" + parsed.liveInfo.total + " free)"
+            : "Google Maps Listing",
+          lat: p.location.latitude, lng: p.location.longitude,
+          kw: parsed.maxKw, connectors: parsed.conns, place: "",
+          tariff: 0, dcPts: parsed.dcPts, acPts: parsed.acPts,
+          status: statusFromLive(parsed.liveInfo),
+          liveInfo: parsed.liveInfo,
+          sources: parsed.liveInfo ? ["Google Live"] : ["Google Maps"],
+          _onRoute: false
+        };
+      }
+      function parseTomTomAvailability(data) {
+        var arr = (data && data.connectors) || [];
+        var total = 0, avail = 0, occ = 0, resv = 0, oos = 0, groups = [];
+        arr.forEach(function(c) {
+          var cname = normalizeConnName(c.type);
+          var per = (c.availability && c.availability.perPowerLevel) || [];
+          if (per.length) {
+            per.forEach(function(lv) {
+              var gA = lv.available || 0;
+              var gO = lv.occupied || 0;
+              var gR = lv.reserved || 0;
+              var gF = lv.outOfService || 0;
+              var gU = lv.unknown || 0;
+              var gT = gA + gO + gR + gF + gU;
+              if (gA + gO + gR + gF === 0) return;
+              total += gT;
+              avail += gA;
+              occ += gO;
+              resv += gR;
+              oos += gF;
+              groups.push({
+                type: cname,
+                kw: lv.powerKW ? Math.round(lv.powerKW) : 0,
+                total: gT,
+                available: gA, occupied: gO, reserved: gR, outOfService: gF
+              });
+            });
+          } else if (c.availability && c.availability.current) {
+            var cur = c.availability.current;
+            var cA = cur.available || 0;
+            var cO = cur.occupied || 0;
+            var cR = cur.reserved || 0;
+            var cF = cur.outOfService || 0;
+            var cT = c.total || (cA + cO + cR + cF + (cur.unknown || 0));
+            if (cA + cO + cR + cF === 0) return;
+            total += cT;
+            avail += cA;
+            occ += cO;
+            resv += cR;
+            oos += cF;
+            groups.push({
+              type: cname, kw: 0, total: cT,
+              available: cA, occupied: cO, reserved: cR, outOfService: cF
+            });
+          }
+        });
+        if (avail + occ + resv + oos === 0) return null;
+        return {
+          source: "TomTom Live",
+          total: total,
+          available: avail,
+          occupied: occ,
+          reserved: resv,
+          outOfService: oos,
+          updatedAt: Date.now(),
+          fetchedAt: Date.now(),
+          groups: groups
+        };
+      }
+      function parseTomTomResult(r) {
+        if (!r || !r.position) return null;
+        var maxKw = 0, dcPts = 0, acPts = 0, conns = [];
+        var park = (r.chargingPark && r.chargingPark.connectors) || [];
+        park.forEach(function(c) {
+          var kw = c.ratedPowerKW ? Math.round(c.ratedPowerKW) : 0;
+          if (kw > maxKw) maxKw = kw;
+          var cname = normalizeConnName(c.connectorType);
+          if (conns.indexOf(cname) === -1 && cname !== "Connector") conns.push(cname);
+          if (cname === "CCS2" || cname === "CHAdeMO" || cname === "GB/T" || kw >= 25) dcPts++;
+          else acPts++;
+        });
+        if (!conns.length) conns.push(maxKw >= 25 ? "CCS2" : "Type 2");
+        var brand = (r.poi && r.poi.brands && r.poi.brands[0] && r.poi.brands[0].name) || "EV Network";
+        var availId = (r.dataSources && r.dataSources.chargingAvailability && r.dataSources.chargingAvailability.id) || "";
+        return {
+          id: "tt_" + (r.id || Math.round(r.position.lat * 10000) + "_" + Math.round(r.position.lon * 10000)),
+          googlePlaceId: "",
+          tomtomAvailId: availId,
+          name: (r.poi && r.poi.name) || "TomTom EV Station",
+          operator: brand,
+          lat: r.position.lat,
+          lng: r.position.lon,
+          kw: maxKw,
+          connectors: conns,
+          place: (r.address && (r.address.municipality || r.address.countrySubdivision)) || "",
+          tariff: 0,
+          dcPts: dcPts,
+          acPts: acPts,
+          status: "unknown",
+          liveInfo: null,
+          sources: ["TomTom"],
+          _onRoute: false
+        };
+      }
       function parseOverpassElement(el) {
         var lat = el.lat !== undefined ? el.lat : (el.center && el.center.lat);
         var lng = el.lon !== undefined ? el.lon : (el.center && el.center.lon);
@@ -1152,47 +1461,178 @@
         if (!conns.length) conns.push(kw >= 25 ? "CCS2" : "Type 2");
         return {
           id: "osm_" + el.type + "_" + el.id,
+          googlePlaceId: "",
+          tomtomAvailId: "",
           name: tags.name || tags.operator || "EV Charging Station",
           operator: tags.operator || tags.brand || "Public Charger",
           lat: lat, lng: lng, kw: kw, connectors: conns,
           place: tags["addr:city"] || tags["addr:suburb"] || tags["addr:state"] || "",
           tariff: 0, dcPts: tags["socket:type2_combo"] ? 1 : 0, acPts: tags["socket:type2"] ? 1 : 0,
-          status: "unknown", sources: ["OSM Live"], _onRoute: false
+          status: "unknown", liveInfo: null, sources: ["OSM Live"], _onRoute: false
         };
       }
-      function parseGooglePlace(p) {
-        if (!p.location) return null;
-        var aggs = (p.evChargeOptions && (p.evChargeOptions.connectorAggregation || p.evChargeOptions.connectorAggregations)) || [];
-        var maxKw = 0, avail = 0, total = 0, conns = [], dcPts = 0, acPts = 0;
-        aggs.forEach(function(a) {
-          var rate = a.maxChargeRateKw ? Math.round(a.maxChargeRateKw) : 0;
-          if (rate > maxKw) maxKw = rate;
-          var count = typeof a.count === "number" ? a.count : 0;
-          if (a.type && a.type.indexOf("CCS") !== -1) {
-            if (conns.indexOf("CCS2") === -1) conns.push("CCS2");
-            dcPts += count;
-          } else if (a.type && a.type.indexOf("TYPE_2") !== -1) {
-            if (conns.indexOf("Type 2") === -1) conns.push("Type 2");
-            acPts += count;
+      async function fetchTomTomAvail(availId, tKey) {
+        if (!availId || !tKey) return null;
+        try {
+          var url = "https://api.tomtom.com/search/2/chargingAvailability.json?key=" + encodeURIComponent(tKey) + "&chargingAvailability=" + encodeURIComponent(availId);
+          var res = await fetch(url);
+          if (!res.ok) return null;
+          var data = await res.json();
+          return parseTomTomAvailability(data);
+        } catch (e) { return null; }
+      }
+      async function refreshStationLive(st, isManual) {
+        if (!st) return;
+        var gKey = getStore("gplaces_api_key", "").trim();
+        var tKey = getStore("tomtom_api_key", "").trim();
+        if (!gKey && !tKey) {
+          if (isManual) showToast("Add a TomTom or Google key in ⚙️ first");
+          return;
+        }
+        if (liveCheckingId === st.id) return;
+        liveCheckingId = st.id;
+        renderLiveCard(st, true);
+        var updatedInfo = null;
+        try {
+          if (gKey) {
+            if (st.googlePlaceId) {
+              var dRes = await fetch("https://places.googleapis.com/v1/places/" + encodeURIComponent(st.googlePlaceId), {
+                headers: {
+                  "X-Goog-Api-Key": gKey,
+                  "X-Goog-FieldMask": "id,displayName,location,evChargeOptions"
+                }
+              });
+              if (dRes.ok) {
+                var pData = await dRes.json();
+                var parsed = parseGoogleLive(pData.evChargeOptions);
+                if (parsed.liveInfo) updatedInfo = parsed.liveInfo;
+              }
+            } else {
+              var nRes = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Goog-Api-Key": gKey,
+                  "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
+                },
+                body: JSON.stringify({
+                  includedTypes: ["electric_vehicle_charging_station"],
+                  maxResultCount: 5,
+                  locationRestriction: { circle: { center: { latitude: st.lat, longitude: st.lng }, radius: 400 } }
+                })
+              });
+              if (nRes.ok) {
+                var nData = await nRes.json();
+                var bestG = null, bestGD = 260;
+                (nData.places || []).forEach(function(p) {
+                  if (!p.location) return;
+                  var d = distMeters(st.lat, st.lng, p.location.latitude, p.location.longitude);
+                  if (d < bestGD) { bestGD = d; bestG = p; }
+                });
+                if (bestG) {
+                  st.googlePlaceId = bestG.id || st.googlePlaceId;
+                  var pg = parseGoogleLive(bestG.evChargeOptions);
+                  if (pg.maxKw > st.kw) st.kw = pg.maxKw;
+                  if (pg.liveInfo) updatedInfo = pg.liveInfo;
+                }
+              }
+            }
           }
-          if (typeof a.availableCount === "number") avail += a.availableCount;
-          total += count;
-        });
-        if (!conns.length) conns.push(maxKw >= 25 ? "CCS2" : "Type 2");
-        var liveStatus = total > 0 ? (avail > 0 ? "free" : "busy") : "unknown";
-        return {
-          id: "gp_" + p.id,
-          name: (p.displayName && p.displayName.text) || "Google Maps EV Charger",
-          operator: total > 0 ? "Google Live (" + avail + "/" + total + " free)" : "Google Maps Listing",
-          lat: p.location.latitude, lng: p.location.longitude,
-          kw: maxKw, connectors: conns, place: "",
-          tariff: 0, dcPts: dcPts, acPts: acPts,
-          status: liveStatus, sources: ["Google Live"], _onRoute: false
-        };
+          if (!updatedInfo && tKey) {
+            if (!st.tomtomAvailId) {
+              var tsUrl = "https://api.tomtom.com/search/2/categorySearch/electric%20vehicle%20station.json?key=" +
+                encodeURIComponent(tKey) + "&categorySet=7309&lat=" + st.lat.toFixed(5) + "&lon=" + st.lng.toFixed(5) +
+                "&radius=400&limit=5";
+              var tsRes = await fetch(tsUrl);
+              if (tsRes.ok) {
+                var tsData = await tsRes.json();
+                var bestT = null, bestTD = 260;
+                (tsData.results || []).forEach(function(r) {
+                  if (!r.position) return;
+                  var aid = r.dataSources && r.dataSources.chargingAvailability && r.dataSources.chargingAvailability.id;
+                  if (!aid) return;
+                  var d = distMeters(st.lat, st.lng, r.position.lat, r.position.lon);
+                  if (d < bestTD) { bestTD = d; bestT = aid; }
+                });
+                if (bestT) st.tomtomAvailId = bestT;
+              }
+            }
+            if (st.tomtomAvailId) {
+              updatedInfo = await fetchTomTomAvail(st.tomtomAvailId, tKey);
+            }
+          }
+          if (updatedInfo) {
+            applyLiveInfo(st, updatedInfo);
+            if (st.sources.indexOf(updatedInfo.source) === -1) st.sources.push(updatedInfo.source);
+            updateCoverageUI();
+            scheduleRender();
+            if (isManual) showToast("Live: " + updatedInfo.available + "/" + updatedInfo.total + " free");
+          } else if (isManual) {
+            showToast("No live telemetry published for this site");
+          }
+        } catch (e) {
+          if (isManual) showToast("Live check failed — check key or internet");
+        } finally {
+          liveCheckingId = null;
+          if (activeStation && activeStation.id === st.id) {
+            renderLiveCard(st, false);
+          }
+        }
+      }
+      function renderLiveCard(st, loading) {
+        var card = document.getElementById("stLiveCard");
+        var head = document.getElementById("stLiveHead");
+        var meta = document.getElementById("stLiveMeta");
+        var grps = document.getElementById("stLiveGroups");
+        var btn = document.getElementById("stLiveRefreshBtn");
+        card.className = "live-card";
+        btn.disabled = Boolean(loading);
+        btn.textContent = loading ? "Checking..." : "🔄 Check Live";
+        if (loading && !st.liveInfo) {
+          head.textContent = "Checking live bay status...";
+          meta.textContent = "Querying configured TomTom / Google feeds";
+          grps.style.display = "none";
+          return;
+        }
+        if (st.liveInfo) {
+          var info = st.liveInfo;
+          var stCls = statusFromLive(info);
+          if (stCls !== "unknown") card.classList.add(stCls);
+          var parts = [];
+          if (info.available > 0) parts.push(info.available + " Free");
+          if (info.occupied > 0) parts.push(info.occupied + " Busy");
+          if (info.reserved > 0) parts.push(info.reserved + " Reserved");
+          if (info.outOfService > 0) parts.push(info.outOfService + " Faulted");
+          head.textContent = (parts.length ? parts.join(" · ") : "Live Connected") + " (of " + info.total + ")";
+          meta.textContent = info.source + " • Updated " + timeAgo(info.updatedAt);
+          if (info.groups && info.groups.length) {
+            grps.style.display = "flex";
+            grps.innerHTML = info.groups.map(function(g) {
+              var lbl = esc(g.type) + (g.kw > 0 ? " " + esc(g.kw) + " kW" : "");
+              var txt = g.available > 0
+                ? '<span style="color:#34D399;font-weight:700;">' + g.available + '/' + g.total + ' free</span>'
+                : (g.outOfService > 0 && g.occupied === 0
+                  ? '<span style="color:#FB7185;font-weight:700;">Faulted</span>'
+                  : '<span style="color:#FBBF24;font-weight:700;">Occupied</span>');
+              return '<div class="live-grp-row"><span>' + lbl + '</span>' + txt + '</div>';
+            }).join("");
+          } else {
+            grps.style.display = "none";
+          }
+          return;
+        }
+        if (!hasAnyLiveKey()) {
+          head.textContent = "Live status not connected";
+          meta.textContent = "Add a free TomTom key (no card) or Google key in ⚙️ — or open the CPO app below.";
+        } else {
+          head.textContent = "No live feed from TomTom / Google";
+          meta.textContent = "This site isn't sharing live bays externally yet. Tap Check Live to retry or open the CPO app below.";
+        }
+        grps.style.display = "none";
       }
       async function fetchSourcesAt(lat, lng, radiusMeters, opts) {
         opts = opts || {};
-        var includeGoogle = opts.includeGoogle !== undefined ? opts.includeGoogle : true;
+        var includeLiveApis = opts.includeLiveApis !== undefined ? opts.includeLiveApis : true;
         radiusMeters = Math.max(8000, Math.min(45000, Math.round(radiusMeters || 20000)));
         var matched = 0, addedNew = 0;
         try {
@@ -1219,9 +1659,7 @@
               var list = await oRes.json();
               (list || []).forEach(function(p) {
                 if (!p.AddressInfo) return;
-                var maxKw = 0;
-                var conns = [];
-                var dcPts = 0, acPts = 0;
+                var maxKw = 0, conns = [], dcPts = 0, acPts = 0;
                 (p.Connections || []).forEach(function(x) {
                   if (x.PowerKW && x.PowerKW > maxKw) maxKw = x.PowerKW;
                   if (x.PowerKW >= 25) dcPts += (x.Quantity || 1);
@@ -1231,71 +1669,101 @@
                 if (acPts > 0 || !conns.length) conns.push("Type 2");
                 matched++;
                 if (mergeStation({
-                  id: "ocm_" + p.ID,
+                  id: "ocm_" + p.ID, googlePlaceId: "", tomtomAvailId: "",
                   name: p.AddressInfo.Title || "OCM Station",
                   operator: p.AddressInfo.Town || "Open Charge Map",
                   lat: p.AddressInfo.Latitude, lng: p.AddressInfo.Longitude,
                   kw: Math.round(maxKw), connectors: conns,
                   place: p.AddressInfo.Town || p.AddressInfo.StateOrProvince || "",
                   tariff: 0, dcPts: dcPts, acPts: acPts,
-                  status: "unknown", sources: ["OCM Live"], _onRoute: false
+                  status: "unknown", liveInfo: null, sources: ["OCM Live"], _onRoute: false
                 }, true)) addedNew++;
               });
             }
           } catch (e) {}
         }
-        var gKey = getStore("gplaces_api_key", "").trim();
-        if (gKey && includeGoogle) {
-          try {
-            var gRes = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "X-Goog-Api-Key": gKey,
-                "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
-              },
-              body: JSON.stringify({
-                includedTypes: ["electric_vehicle_charging_station"],
-                maxResultCount: 20,
-                locationRestriction: { circle: { center: { latitude: lat, longitude: lng }, radius: Math.min(radiusMeters, 50000) } }
-              })
-            });
-            if (gRes.ok) {
-              var gData = await gRes.json();
-              (gData.places || []).forEach(function(p) {
-                var st = parseGooglePlace(p);
-                if (st) {
-                  matched++;
-                  if (mergeStation(st, true)) addedNew++;
-                }
+        if (includeLiveApis) {
+          var gKey = getStore("gplaces_api_key", "").trim();
+          if (gKey) {
+            try {
+              var gRes = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Goog-Api-Key": gKey,
+                  "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
+                },
+                body: JSON.stringify({
+                  includedTypes: ["electric_vehicle_charging_station"],
+                  maxResultCount: 20,
+                  locationRestriction: { circle: { center: { latitude: lat, longitude: lng }, radius: Math.min(radiusMeters, 50000) } }
+                })
               });
-            }
-          } catch (e) {}
-          try {
-            var tRes = await fetch("https://places.googleapis.com/v1/places:searchText", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "X-Goog-Api-Key": gKey,
-                "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
-              },
-              body: JSON.stringify({
-                textQuery: "EV charging station",
-                maxResultCount: 20,
-                locationBias: { circle: { center: { latitude: lat, longitude: lng }, radius: Math.min(radiusMeters, 50000) } }
-              })
-            });
-            if (tRes.ok) {
-              var tData = await tRes.json();
-              (tData.places || []).forEach(function(p) {
-                var st = parseGooglePlace(p);
-                if (st) {
-                  matched++;
-                  if (mergeStation(st, true)) addedNew++;
-                }
+              if (gRes.ok) {
+                var gData = await gRes.json();
+                (gData.places || []).forEach(function(p) {
+                  var st = parseGooglePlace(p);
+                  if (st) {
+                    matched++;
+                    if (mergeStation(st, true)) addedNew++;
+                  }
+                });
+              }
+            } catch (e) {}
+            try {
+              var tRes = await fetch("https://places.googleapis.com/v1/places:searchText", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Goog-Api-Key": gKey,
+                  "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.evChargeOptions"
+                },
+                body: JSON.stringify({
+                  textQuery: "EV charging station",
+                  maxResultCount: 20,
+                  locationBias: { circle: { center: { latitude: lat, longitude: lng }, radius: Math.min(radiusMeters, 50000) } }
+                })
               });
-            }
-          } catch (e) {}
+              if (tRes.ok) {
+                var tData = await tRes.json();
+                (tData.places || []).forEach(function(p) {
+                  var st = parseGooglePlace(p);
+                  if (st) {
+                    matched++;
+                    if (mergeStation(st, true)) addedNew++;
+                  }
+                });
+              }
+            } catch (e) {}
+          }
+          var tKey = getStore("tomtom_api_key", "").trim();
+          if (tKey) {
+            try {
+              var ttUrl = "https://api.tomtom.com/search/2/categorySearch/electric%20vehicle%20station.json?key=" +
+                encodeURIComponent(tKey) + "&categorySet=7309&lat=" + lat.toFixed(5) + "&lon=" + lng.toFixed(5) +
+                "&radius=" + Math.min(radiusMeters, 50000) + "&limit=20";
+              var ttRes = await fetch(ttUrl);
+              if (ttRes.ok) {
+                var ttData = await ttRes.json();
+                var toCheck = [];
+                (ttData.results || []).forEach(function(r) {
+                  var st = parseTomTomResult(r);
+                  if (st) {
+                    matched++;
+                    if (mergeStation(st, true)) addedNew++;
+                    if (st.tomtomAvailId && toCheck.length < 8) toCheck.push(st);
+                  }
+                });
+                for (var c = 0; c < toCheck.length; c++) {
+                  var availInfo = await fetchTomTomAvail(toCheck[c].tomtomAvailId, tKey);
+                  if (availInfo) {
+                    var target = findDuplicate(toCheck[c].lat, toCheck[c].lng, 65) || toCheck[c];
+                    applyLiveInfo(target, availInfo);
+                  }
+                }
+              }
+            } catch (e) {}
+          }
         }
         return { matched: matched, addedNew: addedNew };
       }
@@ -1343,17 +1811,17 @@
         isFetching = true;
         if (isAuto) lastAutoFetchAt = Date.now();
         document.getElementById("syncBtn").classList.add("spinning");
-        if (!isAuto) showToast("Syncing live updates...");
-        var includeGoogle = isAuto ? (getStore("auto_pan_google", "false") === "true") : true;
+        if (!isAuto) showToast("Syncing live feeds...");
+        var includeLiveApis = isAuto ? (getStore("auto_pan_google", "false") === "true") : true;
         try {
-          var res = await fetchSourcesAt(lat, lng, radius, { includeGoogle: includeGoogle });
+          var res = await fetchSourcesAt(lat, lng, radius, { includeLiveApis: includeLiveApis });
           recordArea(lat, lng, radius);
           updateCoverageUI();
           scheduleRender();
           if (isAuto) {
-            if (res.addedNew > 0) showToast("+" + res.addedNew + " live chargers in view", 2200);
+            if (res.addedNew > 0) showToast("+" + res.addedNew + " chargers in view", 2200);
           } else {
-            showToast("Synced " + res.matched + " live (+" + res.addedNew + " new)");
+            showToast("Synced " + res.matched + " (" + liveStatusCount + " live bays)");
           }
         } finally {
           isFetching = false;
@@ -1573,7 +2041,7 @@
           }
           var totalNew = 0;
           for (var i = 0; i < checkpoints.length; i++) {
-            var res = await fetchSourcesAt(checkpoints[i][0], checkpoints[i][1], 25000, { includeGoogle: true });
+            var res = await fetchSourcesAt(checkpoints[i][0], checkpoints[i][1], 25000, { includeLiveApis: true });
             recordArea(checkpoints[i][0], checkpoints[i][1], 25000);
             totalNew += res.addedNew;
           }
@@ -1582,7 +2050,7 @@
           document.getElementById("routeSummary").textContent = "To " + destCoord.label + " • " + km + " km • " + found.length + " stops";
           updateCoverageUI();
           scheduleRender();
-          showToast("Route ready • " + found.length + " stops (+" + totalNew + " live)");
+          showToast("Route ready • " + found.length + " stops (+" + totalNew + " new)");
         } catch (e) {
           document.getElementById("syncBtn").classList.remove("spinning");
           showToast("Route fetch failed — check internet");
@@ -1635,10 +2103,16 @@
         var q = encodeURIComponent(st.operator + " " + st.name + " " + st.place + " EV charger");
         if (op.indexOf("tata") !== -1) return { label: "⚡ Tata Power EZ", url: "https://ezcharge.tatapower.com/" };
         if (op.indexOf("statiq") !== -1) return { label: "⚡ Statiq App", url: "https://www.statiq.in/" };
+        if (op.indexOf("chargejet") !== -1) return { label: "⚡ ChargeJet", url: "https://chargejet.in/" };
         if (op.indexOf("jio") !== -1) return { label: "⚡ Jio-bp pulse", url: "https://www.jiobp.com/products-and-services/ev-charging" };
         if (op.indexOf("chargezone") !== -1) return { label: "⚡ ChargeZone", url: "https://www.chargezone.co.in/" };
         if (op.indexOf("zeon") !== -1) return { label: "⚡ Zeon Charging", url: "https://www.zeoncharging.com/" };
         if (op.indexOf("glida") !== -1) return { label: "⚡ GLIDA", url: "https://www.glida.in/" };
+        if (op.indexOf("hpcl") !== -1 || op.indexOf("echarge") !== -1) return { label: "⚡ HPCL eCharge", url: "https://www.hindustanpetroleum.com/" };
+        if (op.indexOf("bpcl") !== -1 || op.indexOf("edrive") !== -1) return { label: "⚡ BPCL eDrive", url: "https://www.bharatpetroleum.in/" };
+        if (op.indexOf("chargemod") !== -1) return { label: "⚡ chargeMOD", url: "https://chargemod.com/" };
+        if (op.indexOf("adani") !== -1) return { label: "⚡ Adani Total", url: "https://www.adanitotalgas.com/" };
+        if (op.indexOf("relux") !== -1) return { label: "⚡ Relux Electric", url: "https://reluxelectric.com/" };
         return { label: "🔌 Google Status", url: "https://www.google.com/search?q=" + q };
       }
       function openStation(id) {
@@ -1648,10 +2122,10 @@
         var status = getStatus(st);
         document.getElementById("stTitle").textContent = st.name;
         document.getElementById("stSub").textContent = st.operator + (st.place ? " • " + st.place : "");
-        var statusBadge = status === "free" ? '<span class="badge green">● Free</span>'
-          : status === "busy" ? '<span class="badge amber">● Busy</span>'
-          : status === "down" ? '<span class="badge rose">● Down</span>'
-          : '<span class="badge blue">● Check Live App</span>';
+        var statusBadge = status === "free" ? '<span class="badge green">● Live Free</span>'
+          : status === "busy" ? '<span class="badge amber">● Live Busy</span>'
+          : status === "down" ? '<span class="badge rose">● Faulted</span>'
+          : '<span class="badge blue">● No Live Feed</span>';
         document.getElementById("stBadges").innerHTML = statusBadge +
           st.sources.map(function(s) { return '<span class="badge">' + esc(s) + '</span>'; }).join("");
         var gunText = (st.dcPts > 0 || st.acPts > 0)
@@ -1667,9 +2141,6 @@
         document.getElementById("stConns").innerHTML = st.connectors.map(function(c) {
           return '<span class="badge">' + esc(c) + '</span>';
         }).join("");
-        document.querySelectorAll("[data-chk]").forEach(function(b) {
-          b.classList.toggle("selected", checkins[st.id] === b.dataset.chk);
-        });
         var isAndroid = /android/i.test(navigator.userAgent || "");
         document.getElementById("navBtn").href = isAndroid
           ? "google.navigation:q=" + st.lat + "," + st.lng
@@ -1679,7 +2150,11 @@
         var cpoBtn = document.getElementById("cpoBtn");
         cpoBtn.textContent = cpo.label;
         cpoBtn.href = cpo.url;
+        renderLiveCard(st, false);
         openSheet("stationSheet");
+        if (hasAnyLiveKey() && (!st.liveInfo || Date.now() - (st.liveInfo.fetchedAt || 0) > LIVE_FRESH_MS)) {
+          refreshStationLive(st, false);
+        }
       }
       function openSheet(id) {
         closeSheets();
@@ -1693,11 +2168,13 @@
       function saveSettings() {
         var ocmKey = document.getElementById("ocmKeyInput").value.trim();
         var gKey = document.getElementById("gplacesKeyInput").value.trim();
+        var tKey = document.getElementById("tomtomKeyInput").value.trim();
         setStore("carto_api_key", document.getElementById("cartoKeyInput").value.trim());
         setStore("ocm_api_key", ocmKey);
         setStore("gplaces_api_key", gKey);
+        setStore("tomtom_api_key", tKey);
         setStore("auto_pan_enabled", document.getElementById("autoPanToggle").checked ? "true" : "false");
-        setStore("auto_pan_google", document.getElementById("autoGoogleToggle").checked ? "true" : "false");
+        setStore("auto_pan_google", document.getElementById("autoLiveToggle").checked ? "true" : "false");
         try {
           if (window.AndroidBridge && typeof window.AndroidBridge.saveKeys === "function") {
             window.AndroidBridge.saveKeys(ocmKey, gKey);
@@ -1723,23 +2200,118 @@
         scheduleRender();
         showToast("Filters cleared");
       }
-      function locateUser() {
-        if (!navigator.geolocation) return showToast("GPS unavailable");
-        navigator.geolocation.getCurrentPosition(function(pos) {
-          userCoords = [pos.coords.latitude, pos.coords.longitude];
-          suppressAutoUntil = Date.now() + 1800;
-          if (map) {
-            toggleView(true);
-            map.setView(userCoords, 12);
-            if (userDot) map.removeLayer(userDot);
-            userDot = L.circleMarker(userCoords, { radius: 7, color: "#FFFFFF", weight: 2, fillColor: "#38BDF8", fillOpacity: 1 }).addTo(map);
+      function setGpsBusy(flag) {
+        gpsBusy = flag;
+        var btn = document.getElementById("gpsBtn");
+        if (btn) btn.classList.toggle("gps-locating", flag);
+      }
+      function applyUserPosition(lat, lng, accuracyMeters, isManual) {
+        userCoords = [lat, lng];
+        suppressAutoUntil = Date.now() + 1800;
+        hideDiag();
+        if (map) {
+          toggleView(true);
+          map.setView(userCoords, isManual ? 14 : 12);
+          if (userAccuracyCircle) map.removeLayer(userAccuracyCircle);
+          if (userDot) map.removeLayer(userDot);
+          if (accuracyMeters && isFinite(accuracyMeters) && accuracyMeters < 5000) {
+            userAccuracyCircle = L.circle(userCoords, {
+              radius: Math.max(40, accuracyMeters),
+              color: "#38BDF8",
+              weight: 1,
+              fillColor: "#38BDF8",
+              fillOpacity: 0.14
+            }).addTo(map);
           }
-          fetchLiveNearby({ lat: userCoords[0], lng: userCoords[1], radius: 20000, force: true, source: "gps" });
-        }, function() { showToast("Enable Location permission for GPS"); });
+          userDot = L.circleMarker(userCoords, {
+            radius: 8,
+            color: "#FFFFFF",
+            weight: 2.5,
+            fillColor: "#38BDF8",
+            fillOpacity: 1
+          }).addTo(map);
+        }
+        if (isManual) showToast("Centered on your location");
+        fetchLiveNearby({ lat: lat, lng: lng, radius: 20000, force: true, source: "gps" });
+      }
+      function reportGpsError(err, isManual) {
+        var code = err && err.code;
+        var msg = "GPS failed. Turn on Location & retry.";
+        if (code === 1) {
+          msg = "Location blocked by Android WebView. Check app Location permission + WebChromeClient onGeolocationPermissionsShowPrompt.";
+        } else if (code === 2) {
+          msg = "Location unavailable. Turn on device Location (Settings → Location).";
+        } else if (code === 3) {
+          msg = "GPS timed out. Move near a window or switch Location accuracy to High.";
+        }
+        if (isManual) showDiag(msg);
+        else showToast("Enable Location permission for GPS");
+      }
+      function tryNativeBridgeLocation() {
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.getLocation === "function") {
+            var raw = window.AndroidBridge.getLocation();
+            if (!raw) return null;
+            var obj = typeof raw === "string" && raw.charAt(0) === "{" ? JSON.parse(raw) : null;
+            if (obj && isFinite(Number(obj.lat)) && isFinite(Number(obj.lng))) {
+              return { lat: Number(obj.lat), lng: Number(obj.lng), acc: Number(obj.accuracy) || 0 };
+            }
+            var parts = String(raw).split(",");
+            if (parts.length >= 2) {
+              var la = parseFloat(parts[0]), ln = parseFloat(parts[1]);
+              if (isFinite(la) && isFinite(ln)) return { lat: la, lng: ln, acc: 0 };
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+      function locateUser(isManual) {
+        if (gpsBusy) return;
+        if (isManual) {
+          hideDiag();
+          showToast("Pinpointing your location...");
+        }
+        var nativePos = tryNativeBridgeLocation();
+        if (nativePos) {
+          applyUserPosition(nativePos.lat, nativePos.lng, nativePos.acc, isManual);
+          return;
+        }
+        if (!navigator.geolocation) {
+          if (isManual) showDiag("Geolocation API missing inside this WebView.");
+          else showToast("GPS unavailable");
+          return;
+        }
+        setGpsBusy(true);
+        navigator.geolocation.getCurrentPosition(
+          function(pos) {
+            setGpsBusy(false);
+            applyUserPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, isManual);
+          },
+          function(err) {
+            if (err && err.code === 1) {
+              setGpsBusy(false);
+              reportGpsError(err, isManual);
+              return;
+            }
+            navigator.geolocation.getCurrentPosition(
+              function(pos2) {
+                setGpsBusy(false);
+                applyUserPosition(pos2.coords.latitude, pos2.coords.longitude, pos2.coords.accuracy, isManual);
+              },
+              function(err2) {
+                setGpsBusy(false);
+                reportGpsError(err2, isManual);
+              },
+              { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+            );
+          },
+          { enableHighAccuracy: true, timeout: 7000, maximumAge: 30000 }
+        );
       }
       function wireEvents() {
         document.querySelectorAll("[data-close]").forEach(function(b) { b.onclick = closeSheets; });
         document.getElementById("backdrop").onclick = closeSheets;
+        document.getElementById("diagBar").onclick = hideDiag;
         document.getElementById("filterBtn").onclick = function() { updateCoverageUI(); openSheet("filterSheet"); };
         document.getElementById("routeBtn").onclick = function() { openSheet("routeSheet"); };
         document.getElementById("dbPill").onclick = function() { updateCoverageUI(); openSheet("filterSheet"); };
@@ -1750,7 +2322,10 @@
         document.getElementById("resetFiltersBtn").onclick = resetFilters;
         document.getElementById("viewToggle").onclick = function() { toggleView(false); };
         document.getElementById("syncBtn").onclick = function() { fetchLiveNearby({ force: true, source: "manual" }); };
-        document.getElementById("gpsBtn").onclick = locateUser;
+        document.getElementById("gpsBtn").onclick = function() { locateUser(true); };
+        document.getElementById("stLiveRefreshBtn").onclick = function() {
+          if (activeStation) refreshStationLive(activeStation, true);
+        };
         document.getElementById("indiaBtn").onclick = function() {
           if (!map) return showToast("Map still loading");
           toggleView(true);
@@ -1809,16 +2384,6 @@
             document.querySelectorAll("[data-rkw]").forEach(function(p) { p.classList.remove("active"); });
             el.classList.add("active");
             routeMinKw = parseInt(el.dataset.rkw, 10);
-          };
-        });
-        document.querySelectorAll("[data-chk]").forEach(function(btn) {
-          btn.onclick = function() {
-            if (!activeStation) return;
-            checkins[activeStation.id] = btn.dataset.chk;
-            setStore("ev_checkins", JSON.stringify(checkins));
-            scheduleRender();
-            openStation(activeStation.id);
-            showToast("Saved status: " + btn.dataset.chk.toUpperCase());
           };
         });
         var sInput = document.getElementById("searchInput");
@@ -1899,7 +2464,7 @@
           });
           scheduleRender();
           setTimeout(function() { if (map) { map.invalidateSize(); scheduleRender(); } }, 250);
-          locateUser();
+          locateUser(false);
         } catch (e) {
           showDiag("Map init error: " + e.message);
         }
